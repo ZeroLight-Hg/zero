@@ -13118,30 +13118,30 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
     private GuangFest festByTheme(String theme, String yr) {
         switch (theme) {
             case "spring": return new GuangFest(yr + "spring",
-                    "春节贺岁", "热热闹闹 · 阖家欢",
+                    "春节贺岁", "阖家团圆 · 笑迎新春",
                     new String[]{"贺岁", "春节", "家庭"},
                     0xFFFF5B45);
             case "duanwu": return new GuangFest(yr + "duanwu",
-                    "端午专题", "历史古装 · 慢慢看",
+                    "端午安康", "粽叶飘香 · 龙舟竞渡",
                     new String[]{"历史", "古装", "家庭"},
                     0xFF2DD4BF);
             case "qixi": return new GuangFest(yr + "qixi",
-                    "七夕专题", "爱情故事 · 两个人看",
+                    "七夕星河", "银河鹊桥 · 只为相逢",
                     new String[]{"爱情", "家庭"},
                     0xFFFF8FB3);
             case "midautumn": return new GuangFest(
-                    yr + "midautumn", "中秋团圆",
-                    "月圆人圆 · 家庭温情",
+                    yr + "midautumn", "中秋月圆",
+                    "月是故乡明 · 团圆夜",
                     new String[]{"家庭", "团圆"},
                     0xFFFFB02E);
             case "guoqing": return new GuangFest(
-                    yr + "guoqing", "国庆专题",
-                    "家国情怀 · 热血燃情",
+                    yr + "guoqing", "国庆献礼",
+                    "山河锦绣 · 盛世华章",
                     new String[]{"国庆", "战争", "历史"},
                     0xFFFF5B45);
             case "halloween": return new GuangFest(
-                    yr + "halloween", "万圣节",
-                    "惊悚之夜 · 胆小慎入",
+                    yr + "halloween", "万圣惊魂",
+                    "南瓜灯亮 · 小心身后",
                     new String[]{"万圣节", "惊悚"},
                     0xFFB78BFF);
             case "xmas": return new GuangFest(yr + "xmas",
@@ -13151,17 +13151,17 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     0xFF2EE6A8);
             case "valentine": return new GuangFest(
                     yr + "valentine", "情人节",
-                    "心动专场 · 甜到心里",
+                    "心动时刻 · 只想和你看",
                     new String[]{"爱情", "家庭"},
                     0xFFFF8FB3);
             case "children": return new GuangFest(
-                    yr + "children", "儿童节专题",
-                    "动画童趣 · 陪孩子看",
+                    yr + "children", "儿童节",
+                    "童心未泯 · 快乐万岁",
                     new String[]{"动画", "儿童"},
                     0xFF6EA8FF);
             case "mayday": return new GuangFest(
                     yr + "mayday", "五一假期",
-                    "轻松喜剧 · 放假看",
+                    "春风十里 · 出去走走",
                     new String[]{"喜剧", "家庭"},
                     0xFFFFB02E);
             case "custom": {
@@ -13255,17 +13255,17 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     0xFFFF8FB3);
         if (lm == 8 && ld >= 10 && ld <= 20)
             return new GuangFest(yr + "midautumn",
-                    "中秋团圆", "月圆人圆 · 家庭温情",
+                    "中秋月圆", "月是故乡明 · 团圆夜",
                     new String[]{"家庭", "团圆"},
                     0xFFFFB02E);
         if (m == 10 && d >= 1 && d <= 7)
-            return new GuangFest(yr + "guoqing", "国庆专题",
-                    "家国情怀 · 热血燃情",
+            return new GuangFest(yr + "guoqing", "国庆献礼",
+                    "山河锦绣 · 盛世华章",
                     new String[]{"国庆", "战争", "历史"},
                     0xFFFF5B45);
         if ((m == 10 && d >= 25) || (m == 11 && d == 1))
             return new GuangFest(yr + "halloween",
-                    "万圣节", "惊悚之夜 · 胆小慎入",
+                    "万圣惊魂", "南瓜灯亮 · 小心身后",
                     new String[]{"万圣节", "惊悚"},
                     0xFFB78BFF);
         if (m == 12 && d >= 20)
@@ -13276,17 +13276,17 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     0xFF2EE6A8);
         if (m == 2 && d >= 10 && d <= 16)
             return new GuangFest(yr + "valentine",
-                    "情人节", "心动专场 · 甜到心里",
+                    "情人节", "心动时刻 · 只想和你看",
                     new String[]{"爱情", "家庭"},
                     0xFFFF8FB3);
         if (m == 6 && d <= 3)
             return new GuangFest(yr + "children",
-                    "儿童节专题", "动画童趣 · 陪孩子看",
+                    "儿童节", "童心未泯 · 快乐万岁",
                     new String[]{"动画", "儿童"},
                     0xFF6EA8FF);
         if (m == 5 && d <= 5)
             return new GuangFest(yr + "mayday", "五一假期",
-                    "轻松喜剧 · 放假看",
+                    "春风十里 · 出去走走",
                     new String[]{"喜剧", "家庭"},
                     0xFFFFB02E);
         // No festival: seasonal theme, still rotates.
@@ -14401,46 +14401,46 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
 
     private FestSkin festSkin(GuangFest fest) {
         switch (festThemeId(fest)) {
-            case "xmas": return new FestSkin(0xFF10345C,
-                    0xFF2E1240, 0xFFFFBA54, 0xFFE84848,
+            case "xmas": return new FestSkin(0xFF061034,
+                    0xFF1E103E, 0xFFFFCE78, 0xFFE84848,
                     0xFF60D6AA,
                     new String[]{"治愈", "家庭", "动画", "跨年夜"});
-            case "spring": return new FestSkin(0xFF3A0A10,
-                    0xFF1C0816, 0xFFFFCA4C, 0xFFFF5C40,
+            case "spring": return new FestSkin(0xFF3E0812,
+                    0xFF2A0618, 0xFFFFCD5A, 0xFFFF5C40,
                     0xFFFF965A,
                     new String[]{"喜剧", "合家欢", "贺岁", "热闹"});
-            case "valentine": return new FestSkin(0xFF360E2A,
-                    0xFF180A26, 0xFFFF8AB4, 0xFFFF5C84,
+            case "valentine": return new FestSkin(0xFF4A1236,
+                    0xFF340E34, 0xFFFFAAC8, 0xFFFF5C84,
                     0xFFFFC496,
-                    new String[]{"爱情", "心动", "经典", "约会夜"});
-            case "midautumn": return new FestSkin(0xFF0A1A38,
-                    0xFF160E2A, 0xFFFFDC86, 0xFFF2A858,
+                    new String[]{"爱情", "治愈", "浪漫", "约会夜"});
+            case "midautumn": return new FestSkin(0xFF0A163E,
+                    0xFF0C1434, 0xFFFFE096, 0xFFF2A858,
                     0xFF96BEFF,
-                    new String[]{"家庭", "温情", "团圆", "治愈"});
-            case "guoqing": return new FestSkin(0xFF320C14,
-                    0xFF100C26, 0xFFFFC650, 0xFFF0463A,
+                    new String[]{"家庭", "治愈", "经典", "团圆"});
+            case "guoqing": return new FestSkin(0xFF560C14,
+                    0xFF360816, 0xFFFFD66E, 0xFFF0463A,
                     0xFFFF9664,
-                    new String[]{"主旋律", "热血", "历史", "燃"});
-            case "halloween": return new FestSkin(0xFF140C28,
-                    0xFF080814, 0xFFFF9638, 0xFFA064FF,
+                    new String[]{"主旋律", "战争", "历史", "燃"});
+            case "halloween": return new FestSkin(0xFF180E30,
+                    0xFF100A22, 0xFFFF963C, 0xFFA064FF,
                     0xFF78E6BE,
-                    new String[]{"惊悚", "悬疑", "哥特", "胆小慎入"});
-            case "duanwu": return new FestSkin(0xFF06282A,
-                    0xFF0A1A24, 0xFFF2D38A, 0xFF2DD4BF,
+                    new String[]{"惊悚", "悬疑", "奇幻", "胆小慎入"});
+            case "duanwu": return new FestSkin(0xFF063E3A,
+                    0xFF062A34, 0xFFBEF0BE, 0xFF2DD4BF,
                     0xFF8FE3C8,
-                    new String[]{"历史", "古装", "家庭", "端午"});
-            case "qixi": return new FestSkin(0xFF2A1038,
-                    0xFF140A2A, 0xFFFFB3C8, 0xFFFF8FB3,
+                    new String[]{"国风", "江湖", "热血", "端午"});
+            case "qixi": return new FestSkin(0xFF121042,
+                    0xFF180E3A, 0xFFFFBEDC, 0xFFFF8FB3,
                     0xFFFFDC86,
-                    new String[]{"爱情", "家庭", "七夕", "月夜"});
-            case "children": return new FestSkin(0xFF0E2A52,
-                    0xFF1A1038, 0xFFFFD166, 0xFF6EA8FF,
+                    new String[]{"爱情", "古装", "仙侠", "月夜"});
+            case "children": return new FestSkin(0xFF1658A0,
+                    0xFF1C4696, 0xFFFFE16E, 0xFF6EA8FF,
                     0xFFFF8FB3,
-                    new String[]{"动画", "儿童", "合家欢", "童趣"});
-            case "mayday": return new FestSkin(0xFF38200E,
-                    0xFF1C1026, 0xFFFFB02E, 0xFFFF7847,
+                    new String[]{"动画", "家庭", "冒险", "童趣"});
+            case "mayday": return new FestSkin(0xFF084A56,
+                    0xFF0A363E, 0xFFFFE182, 0xFFFF7847,
                     0xFF8FE3C8,
-                    new String[]{"喜剧", "家庭", "假期", "轻松"});
+                    new String[]{"旅行", "青春", "治愈", "假期"});
             case "springseason": return new FestSkin(0xFF0E2E22,
                     0xFF180E2A, 0xFF9BE3B8, 0xFFFF8FB3,
                     0xFFFFDC86,
@@ -14674,26 +14674,28 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         return hero;
     }
 
-    /** v3.43 boss: 节日专题动画版 (按 festival-animated-v2
-     *  效果图). Static scene cached to a bitmap once;
-     *  each frame only draws the animated overlay
-     *  (aurora, twinkle stars, shooting star, snow /
-     *  petals / embers, string-light chase, xmas tree
-     *  spiral chase + star flare, title gold shimmer,
-     *  countdown glow). Ticker runs only while attached,
-     *  window-visible and actually on screen (local
-     *  visible rect), ~30fps; off-screen it just
-     *  re-checks 2.5x/s, detached it stops entirely.
-     *  Only the current page animates: no lag / heat. */
+    /** v3.45 boss: 十个节日动画按 festival-all-animated
+     *  效果图做进软件, 每个专属场景不用同底子:
+     *  春节烟花灯笼屋檐 / 情人节爱心花瓣 / 五一太阳
+     *  风筝青山 / 儿童节彩虹气球 / 端午龙舟竹林粽子 /
+     *  七夕银河鹊桥喜鹊 / 中秋圆月玉兔月灯 / 国庆红旗
+     *  天安门白鸽 / 万圣鬼屋南瓜蝙蝠 / 圣诞树彩灯礼物.
+     *  Coordinates ported from the mockup hero box
+     *  (668x304) scaled to the real hero. Static layer
+     *  (gradient/frame/ground) cached to a bitmap; the
+     *  animated scene draws per frame, bounded counts.
+     *  Ticker only while attached + window-visible + on
+     *  screen, ~30fps; backend festivalAnim off = static
+     *  first frame only. Only current page: no lag/heat. */
     private class FestHeroView extends View {
         private final GuangFest fest;
         private final FestSkin skin;
+        private final String id;
         private final Paint paint = new Paint(
                 Paint.ANTI_ALIAS_FLAG);
-        private android.graphics.Bitmap staticBmp;
+        private Bitmap staticBmp;
         private boolean ticking = false;
-        private final float[][] flakes = new float[72][5];
-        private final float[][] sparks = new float[42][4];
+        private float u = 1f, v = 1f; // mockup scale
         private final Runnable tick = new Runnable() {
             @Override public void run() {
                 if (!ticking) return;
@@ -14716,30 +14718,13 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         FestHeroView(GuangFest fest, FestSkin skin) {
             super(PhoneActivity.this);
             this.fest = fest; this.skin = skin;
+            this.id = festThemeId(fest);
             setWillNotDraw(false);
             setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-            java.util.Random r = new java.util.Random(
-                    festThemeId(fest).hashCode() * 131L + 17);
-            for (int i = 0; i < flakes.length; i++) {
-                flakes[i][0] = r.nextFloat();
-                flakes[i][1] = r.nextFloat();
-                flakes[i][2] = 0.35f + r.nextFloat() * 0.65f;
-                flakes[i][3] = r.nextFloat() * 6.283f;
-                flakes[i][4] = r.nextFloat();
-            }
-            for (int i = 0; i < sparks.length; i++) {
-                sparks[i][0] = r.nextFloat();
-                sparks[i][1] = r.nextFloat() * 0.85f;
-                sparks[i][2] = 0.7f + r.nextFloat() * 1.4f;
-                sparks[i][3] = r.nextFloat() * 6.283f;
-            }
         }
         @Override protected void onAttachedToWindow() {
             super.onAttachedToWindow();
-            if (!ticking) {
-                ticking = true;
-                post(tick);
-            }
+            if (!ticking) { ticking = true; post(tick); }
         }
         @Override protected void onDetachedFromWindow() {
             ticking = false;
@@ -14750,177 +14735,928 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                 int h, int ow, int oh) {
             super.onSizeChanged(w, h, ow, oh);
             if (staticBmp != null) {
-                staticBmp.recycle();
-                staticBmp = null;
+                staticBmp.recycle(); staticBmp = null;
             }
             if (w > 0 && h > 0) invalidate();
+        }
+        private float X(float px) { return px * u; }
+        private float Y(float py) { return py * v; }
+        private float S(float px) { return px * u; }
+        private int a(int color, int alpha) {
+            return withAlpha(color, Math.max(0,
+                    Math.min(255, alpha)));
         }
         @Override protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
             if (w <= 0 || h <= 0) return;
+            u = w / 668f; v = h / 304f;
             if (staticBmp == null
                     || staticBmp.getWidth() != w
                     || staticBmp.getHeight() != h) {
                 if (staticBmp != null) staticBmp.recycle();
-                staticBmp = android.graphics.Bitmap
-                        .createBitmap(w, h,
-                                android.graphics.Bitmap
-                                        .Config.ARGB_8888);
-                // v3.44 boss photo: static scene (tree
-                // body/gifts/snow/frame) shrank into a
-                // small top-left inset, only the anim
-                // layer was full-size. createBitmap has
-                // no density, so drawBitmap scaled it
-                // down on hi-dpi phones. Pin density +
-                // draw into the full dst rect below.
+                staticBmp = Bitmap.createBitmap(w, h,
+                        Bitmap.Config.ARGB_8888);
+                // v3.44: pin density or hi-dpi shrinks it
                 staticBmp.setDensity(getResources()
                         .getDisplayMetrics().densityDpi);
-                drawStatic(new Canvas(staticBmp));
+                drawStatic(new Canvas(staticBmp), w, h);
             }
-            paint.reset();
-            paint.setAntiAlias(true);
+            paint.reset(); paint.setAntiAlias(true);
             c.drawBitmap(staticBmp, null,
                     new RectF(0, 0, w, h), paint);
-            drawAnim(c, w, h,
-                    android.os.SystemClock.uptimeMillis()
-                            / 1000.0);
-        }
-        private void drawAnim(Canvas c, int w, int h,
-                              double t) {
-            if (!backendFestAnim) return;
-            float r = dp(22);
-            String id = festThemeId(fest);
+            double t = backendFestAnim
+                    ? android.os.SystemClock.uptimeMillis()
+                            / 1000.0 : 1.0;
             c.save();
             Path clip = new Path();
-            clip.addRoundRect(new RectF(0, 0, w, h), r, r,
-                    Path.Direction.CW);
+            clip.addRoundRect(new RectF(0, 0, w, h),
+                    dp(22), dp(22), Path.Direction.CW);
             c.clipPath(clip);
-            // aurora ribbons (3 sine bands, soft alpha)
+            drawScene(c, w, h, t);
+            drawParticles(c, w, h, t);
+            c.restore();
+        }
+        private void drawStatic(Canvas c, int w, int h) {
+            paint.reset(); paint.setAntiAlias(true);
+            Path clip = new Path();
+            clip.addRoundRect(new RectF(0, 0, w, h),
+                    dp(22), dp(22), Path.Direction.CW);
+            c.save(); c.clipPath(clip);
+            paint.setShader(new LinearGradient(0, 0,
+                    w * 0.35f, h,
+                    new int[]{skin.top,
+                            blend(skin.top, skin.bot, 0.55f),
+                            skin.bot},
+                    new float[]{0f, 0.55f, 1f},
+                    Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, paint);
+            paint.setShader(null);
+            // warm glow behind the scene (right side)
+            glow(c, X(560), Y(140), S(210),
+                    skin.acc, 46);
+            // ground silhouette per theme
+            paint.setStyle(Paint.Style.FILL);
+            switch (id) {
+                case "mayday": case "children":
+                    paint.setColor(a(0xFF06281E, 120));
+                    c.drawOval(new RectF(X(300), Y(262),
+                            X(720), Y(360)), paint);
+                    break;
+                case "duanwu":
+                    paint.setColor(a(0xFF04222A, 150));
+                    c.drawRect(X(300), Y(252), w, h, paint);
+                    break;
+                case "xmas": case "winter":
+                    paint.setColor(a(0xFFF0F8FF, 235));
+                    c.drawOval(new RectF(X(400), Y(262),
+                            X(700), Y(330)), paint);
+                    break;
+                case "halloween":
+                    paint.setColor(a(0xFF0A0618, 170));
+                    c.drawOval(new RectF(X(320), Y(268),
+                            X(720), Y(356)), paint);
+                    break;
+                default:
+                    paint.setColor(a(0xFF000000, 70));
+                    c.drawOval(new RectF(X(330), Y(272),
+                            X(720), Y(350)), paint);
+                    break;
+            }
+            c.restore();
+            // double frame + corner ornaments
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, dp(1.3f)));
+            paint.setColor(a(skin.acc, 225));
+            c.drawRoundRect(new RectF(dp(1), dp(1),
+                    w - dp(1), h - dp(1)),
+                    dp(22), dp(22), paint);
+            paint.setStrokeWidth(Math.max(1f, dp(0.7f)));
+            paint.setColor(a(skin.acc, 80));
+            c.drawRoundRect(new RectF(dp(7), dp(7),
+                    w - dp(7), h - dp(7)),
+                    dp(17), dp(17), paint);
+            paint.setStyle(Paint.Style.FILL);
+            float[][] corners = {{16, 16}, {w - 16, 16},
+                    {16, h - 16}, {w - 16, h - 16}};
+            for (float[] cn : corners)
+                star(c, cn[0], cn[1], dp(4.5f),
+                        a(skin.acc, 200), 0);
+        }
+        private int blend(int c1, int c2, float t) {
+            int r = (int) (Color.red(c1)
+                    + (Color.red(c2) - Color.red(c1)) * t);
+            int g = (int) (Color.green(c1)
+                    + (Color.green(c2) - Color.green(c1)) * t);
+            int b = (int) (Color.blue(c1)
+                    + (Color.blue(c2) - Color.blue(c1)) * t);
+            return Color.rgb(r, g, b);
+        }
+        private void glow(Canvas c, float cx, float cy,
+                          float r, int col, int alpha) {
+            paint.setShader(new android.graphics
+                    .RadialGradient(cx, cy, r,
+                    new int[]{a(col, alpha), 0x00000000},
+                    null, Shader.TileMode.CLAMP));
+            paint.setStyle(Paint.Style.FILL);
+            c.drawCircle(cx, cy, r, paint);
+            paint.setShader(null);
+        }
+        private void dot(Canvas c, float x, float y,
+                         float r, int col) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(col);
+            c.drawCircle(x, y, Math.max(0.6f, r), paint);
+        }
+        private void star(Canvas c, float cx, float cy,
+                          float R, int col, double rot) {
+            Path p = new Path();
+            for (int i = 0; i < 10; i++) {
+                double ang = -Math.PI / 2 + rot
+                        + i * Math.PI / 5;
+                float rad = i % 2 == 0 ? R : R * 0.45f;
+                float x = cx + (float) Math.cos(ang) * rad;
+                float y = cy + (float) Math.sin(ang) * rad;
+                if (i == 0) p.moveTo(x, y); else p.lineTo(x, y);
+            }
+            p.close();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(col);
+            c.drawPath(p, paint);
+        }
+        private void heart(Canvas c, float cx, float cy,
+                           float s, int col) {
+            Path p = new Path();
+            for (int i = 0; i <= 40; i++) {
+                double t = i / 40.0 * Math.PI * 2;
+                double x = 16 * Math.pow(Math.sin(t), 3);
+                double y = 13 * Math.cos(t)
+                        - 5 * Math.cos(2 * t)
+                        - 2 * Math.cos(3 * t)
+                        - Math.cos(4 * t);
+                float px = cx + (float) (x * s / 16);
+                float py = cy - (float) (y * s / 16);
+                if (i == 0) p.moveTo(px, py);
+                else p.lineTo(px, py);
+            }
+            p.close();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(col);
+            c.drawPath(p, paint);
+        }
+        private void cloud(Canvas c, float cx, float cy,
+                           float s, int col) {
+            float[][] blobs = {{-46, 8, 34}, {-14, -12, 44},
+                    {28, -6, 40}, {58, 10, 30}, {0, 14, 42}};
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(col);
+            for (float[] b : blobs)
+                c.drawOval(new RectF(
+                        cx + (b[0] - b[2]) * s,
+                        cy + (b[1] - b[2] * 0.62f) * s,
+                        cx + (b[0] + b[2]) * s,
+                        cy + (b[1] + b[2] * 0.62f) * s),
+                        paint);
+        }
+        private void lantern(Canvas c, float cx, float cy,
+                             float wdt, float hgt, int col,
+                             String txt) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(3)));
+            paint.setColor(0xFFFFDC96);
+            c.drawLine(cx, cy - hgt / 2 - S(34),
+                    cx, cy - hgt / 2, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFFFFCD5A);
+            c.drawRoundRect(new RectF(cx - wdt * 0.28f,
+                    cy - hgt / 2 - S(8), cx + wdt * 0.28f,
+                    cy - hgt / 2 + S(4)), S(4), S(4), paint);
+            paint.setColor(col);
+            c.drawOval(new RectF(cx - wdt / 2, cy - hgt / 2,
+                    cx + wdt / 2, cy + hgt / 2), paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(2.4f)));
+            paint.setColor(0xFFFFCD5A);
+            c.drawOval(new RectF(cx - wdt / 2, cy - hgt / 2,
+                    cx + wdt / 2, cy + hgt / 2), paint);
+            paint.setColor(a(0xFFFFDC96, 150));
+            for (float k : new float[]{-0.55f, -0.28f,
+                    0f, 0.28f, 0.55f}) {
+                float inset = Math.abs(k) * wdt * 0.55f;
+                c.drawOval(new RectF(cx - wdt / 2 + inset,
+                        cy - hgt / 2, cx + wdt / 2 - inset,
+                        cy + hgt / 2), paint);
+            }
+            if (txt != null && !txt.isEmpty()) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xFFFFEBB4);
+                paint.setTypeface(Typeface.create("serif",
+                        Typeface.BOLD));
+                paint.setTextSize(hgt * 0.42f);
+                paint.setTextAlign(Paint.Align.CENTER);
+                Paint.FontMetrics fm = paint.getFontMetrics();
+                c.drawText(txt, cx,
+                        cy - (fm.ascent + fm.descent) / 2,
+                        paint);
+                paint.setTypeface(null);
+            }
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(3.4f)));
+            paint.setColor(0xFFFFCD5A);
+            c.drawLine(cx, cy + hgt / 2,
+                    cx, cy + hgt / 2 + S(24), paint);
+            paint.setColor(0xFFFF5A50);
+            for (float dx : new float[]{-8, 0, 8})
+                c.drawLine(cx + S(dx), cy + hgt / 2 + S(24),
+                        cx + S(dx), cy + hgt / 2 + S(46),
+                        paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+        private void firework(Canvas c, float cx, float cy,
+                              double t, int col, double seed) {
+            double p = (t * 0.45 + seed) % 1.0;
+            float R = S(14) + (float) p * S(78);
+            int al = (int) (255 * (1 - p));
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(2.6f)));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            for (int i = 0; i < 26; i++) {
+                double ang = i / 26.0 * Math.PI * 2;
+                float x = cx + (float) Math.cos(ang) * R;
+                float y = cy + (float) Math.sin(ang) * R
+                        + (float) (p * p) * S(28);
+                paint.setColor(a(col, al));
+                c.drawLine(cx + (float) Math.cos(ang)
+                                * R * 0.7f,
+                        cy + (float) Math.sin(ang)
+                                * R * 0.7f
+                                + (float) (p * p) * S(18),
+                        x, y, paint);
+                dot(c, x, y, S(2.6f), a(col, al));
+            }
+            dot(c, cx, cy + (float) (p * p) * S(28),
+                    S(3.4f), a(0xFFFFFFFF, al));
+            paint.setStyle(Paint.Style.FILL);
+        }
+        private void drawScene(Canvas c, int w, int h,
+                               double t) {
+            switch (id) {
+                case "spring": sceneSpring(c, t); break;
+                case "valentine": sceneValentine(c, t); break;
+                case "mayday": case "summer":
+                    sceneMayday(c, t); break;
+                case "children": sceneChildren(c, t); break;
+                case "duanwu": sceneDuanwu(c, t); break;
+                case "qixi": sceneQixi(c, t); break;
+                case "midautumn": sceneMidautumn(c, t); break;
+                case "guoqing": sceneGuoqing(c, t); break;
+                case "halloween": sceneHalloween(c, t); break;
+                case "xmas": case "winter":
+                    sceneXmas(c, t); break;
+                default: sceneSeason(c, t); break;
+            }
+        }
+        // 春节: fireworks + roof + 福/春 lanterns
+        private void sceneSpring(Canvas c, double t) {
+            firework(c, X(150), Y(92), t, 0xFFFFD25A, 0);
+            firework(c, X(610), Y(66), t, 0xFFFF7878, 0.45);
+            firework(c, X(430), Y(48), t, 0xFF8CFFD2, 0.75);
+            Path roof = new Path();
+            roof.moveTo(X(360), Y(304));
+            roof.lineTo(X(560), Y(212));
+            roof.lineTo(X(700), Y(304)); roof.close();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFF340A10);
+            c.drawPath(roof, paint);
+            Path trim = new Path();
+            trim.moveTo(X(330), Y(304));
+            trim.lineTo(X(560), Y(194));
+            trim.lineTo(X(716), Y(304));
+            trim.lineTo(X(686), Y(304));
+            trim.lineTo(X(560), Y(224));
+            trim.lineTo(X(360), Y(304)); trim.close();
+            paint.setColor(0xFFFFCD5A);
+            c.drawPath(trim, paint);
+            float[] lx = {430, 560, 660};
+            for (int i = 0; i < 3; i++) {
+                float sway = (float) Math.sin(t * 1.8 + i)
+                        * S(5);
+                glow(c, X(lx[i]) + sway, Y(162), S(58),
+                        0xFFFF9A3C, 60);
+                lantern(c, X(lx[i]) + sway,
+                        Y(162) + (float) Math.sin(t * 2 + i)
+                                * S(5),
+                        S(80), S(98), 0xFFD6282C,
+                        i == 1 ? "福" : "春");
+            }
+        }
+        // 情人节: beating heart + rising hearts + petals
+        private void sceneValentine(Canvas c, double t) {
+            glow(c, X(580), Y(162), S(150), 0xFFFF6EAA, 90);
+            float s = S(92) + (float) Math.sin(t * 3) * S(6);
+            heart(c, X(580), Y(162), s, 0xFFFF508C);
+            heart(c, X(548), Y(130), S(28), a(0xFFFFB4D2, 180));
+            for (int i = 0; i < 20; i++) {
+                float x = X(380 + (i * 47) % 310);
+                float y = Y(312 - (float) ((i * 53 + t * 42)
+                        % 320));
+                heart(c, x, y, S(9 + (i % 4) * 4),
+                        a(0xFFFF96BE, 150));
+            }
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(4)));
+            paint.setColor(a(0xFFFFDCEB, 170));
+            c.drawArc(new RectF(X(360), Y(212), X(700),
+                    Y(382)), 180, 180, false, paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+        // 五一: rotating sun rays + hills + kite + clouds
+        private void sceneMayday(Canvas c, double t) {
+            glow(c, X(590), Y(122), S(130), 0xFFFFE178, 100);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(Math.max(1f, S(6)));
+            paint.setColor(a(0xFFFFEBa0, 220));
+            for (int i = 0; i < 12; i++) {
+                double ang = t * 0.25 + i * Math.PI / 6;
+                c.drawLine(X(590) + (float) Math.cos(ang)
+                                * S(62),
+                        Y(122) + (float) Math.sin(ang) * S(62),
+                        X(590) + (float) Math.cos(ang) * S(106),
+                        Y(122) + (float) Math.sin(ang) * S(106),
+                        paint);
+            }
+            paint.setStyle(Paint.Style.FILL);
+            dot(c, X(590), Y(122), S(54), 0xFFFFE278);
+            float[][] hills = {{330, 304, 470, 182, 610, 304},
+                    {470, 304, 590, 212, 716, 304}};
+            int[] hillCols = {0xFF0C5A50, 0xFF084642};
+            for (int i = 0; i < 2; i++) {
+                Path p = new Path();
+                p.moveTo(X(hills[i][0]), Y(hills[i][1]));
+                p.lineTo(X(hills[i][2]), Y(hills[i][3]));
+                p.lineTo(X(hills[i][4]), Y(hills[i][5]));
+                p.close();
+                paint.setColor(hillCols[i]);
+                c.drawPath(p, paint);
+            }
+            cloud(c, X(430) + (float) Math.sin(t * 0.4)
+                    * S(12), Y(82), u * 0.8f,
+                    a(0xFFFFFFFF, 200));
+            cloud(c, X(650), Y(242), u * 0.65f,
+                    a(0xFFFFFFFF, 170));
+            float kx = X(430) + (float) Math.sin(t * 1.6)
+                    * S(36);
+            float ky = Y(142) + (float) Math.cos(t * 2)
+                    * S(18);
+            Path kite = new Path();
+            kite.moveTo(kx, ky - S(42));
+            kite.lineTo(kx + S(34), ky);
+            kite.lineTo(kx, ky + S(52));
+            kite.lineTo(kx - S(34), ky); kite.close();
+            paint.setColor(0xFFFF785A);
+            c.drawPath(kite, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(2)));
+            paint.setColor(a(0xFFFFFFFF, 200));
+            c.drawLine(kx, ky + S(52), kx - S(30),
+                    ky + S(130), paint);
+            paint.setStyle(Paint.Style.FILL);
+            int[] fc = {0xFFFFAAC8, 0xFFFFE682, 0xFFFFFFFF};
+            for (int i = 0; i < 24; i++)
+                dot(c, X((i * 67 + (float) (t * 20)) % 668),
+                        Y(272 + (i * 29) % 30), S(4.4f),
+                        a(fc[i % 3], 220));
+        }
+        // 儿童节: rainbow + balloons + clouds + stars
+        private void sceneChildren(Canvas c, double t) {
+            int[] rb = {0xFFFF5A5A, 0xFFFFAA46, 0xFFFFE66E,
+                    0xFF6EDC8C, 0xFF5AAAFF, 0xFFB482FF};
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(14)));
+            for (int i = 0; i < 6; i++) {
+                paint.setColor(a(rb[i], 230));
+                c.drawArc(new RectF(X(330 - i * 16),
+                        Y(62 - i * 16), X(730 + i * 16),
+                        Y(432 + i * 16)), 180, 180,
+                        false, paint);
+            }
+            paint.setStyle(Paint.Style.FILL);
+            cloud(c, X(420), Y(272), u,
+                    a(0xFFFFFFFF, 235));
+            cloud(c, X(640), Y(282), u * 0.85f,
+                    a(0xFFFFFFFF, 235));
+            float[] bx = {450, 545, 640};
+            int[] bc = {0xFFFF5A78, 0xFFFFCD50, 0xFF5AC8FF};
+            for (int i = 0; i < 3; i++) {
+                float x = X(bx[i]);
+                float y = Y(162) + (float) Math.sin(
+                        t * 2 + i * 1.4) * S(16);
+                paint.setColor(bc[i]);
+                c.drawOval(new RectF(x - S(42), y - S(54),
+                        x + S(42), y + S(54)), paint);
+                Path tri = new Path();
+                tri.moveTo(x - S(8), y + S(54));
+                tri.lineTo(x + S(8), y + S(54));
+                tri.lineTo(x, y + S(70)); tri.close();
+                c.drawPath(tri, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1f, S(2.6f)));
+                paint.setColor(a(0xFFFFFFFF, 220));
+                c.drawLine(x, y + S(70),
+                        x + (float) Math.sin(t * 2 + i)
+                                * S(14), y + S(150), paint);
+                paint.setStyle(Paint.Style.FILL);
+                star(c, x, y, S(20), a(0xFFFFFFFF, 220), t);
+            }
+            for (int i = 0; i < 18; i++)
+                star(c, X((i * 83) % 668),
+                        Y(22 + (float) ((i * 59 + t * 24)
+                                % 280)), S(7),
+                        a(0xFFFFF0A0, 200), t + i);
+        }
+        // 端午: dragon boat + waves + bamboo + zongzi
+        private void sceneDuanwu(Canvas c, double t) {
+            for (int layer = 0; layer < 4; layer++) {
+                Path wave = new Path();
+                for (int x = 320; x <= 720; x += 16) {
+                    float y = Y(230 + layer * 22)
+                            + (float) Math.sin(x / 42.0
+                                    + t * 3 + layer) * S(9);
+                    if (x == 320) wave.moveTo(X(x), y);
+                    else wave.lineTo(X(x), y);
+                }
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1f, S(4.4f)));
+                paint.setColor(a(0xFF8CF0DC, 200));
+                c.drawPath(wave, paint);
+            }
+            paint.setStyle(Paint.Style.FILL);
+            float bx = X(540) + (float) Math.sin(t * 2)
+                    * S(8);
+            float by = Y(212) + (float) Math.cos(t * 2.4)
+                    * S(5);
+            Path hull = new Path();
+            hull.moveTo(bx - S(150), by + S(42));
+            hull.lineTo(bx + S(150), by + S(42));
+            hull.lineTo(bx + S(105), by + S(82));
+            hull.lineTo(bx - S(105), by + S(82));
+            hull.close();
+            paint.setColor(0xFF96461E);
+            c.drawPath(hull, paint);
+            Path head = new Path();
+            head.moveTo(bx + S(128), by + S(42));
+            head.lineTo(bx + S(178), by - S(28));
+            head.lineTo(bx + S(150), by + S(50));
+            head.close();
+            paint.setColor(0xFFDC3C32);
+            c.drawPath(head, paint);
+            dot(c, bx + S(158), by - S(8), S(7),
+                    0xFFFFFFFF);
+            dot(c, bx + S(160), by - S(8), S(3),
+                    0xFF141414);
+            for (int i = 0; i < 5; i++) {
+                float x = bx - S(90) + i * S(42);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1f, S(5.4f)));
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                paint.setColor(0xFFFFDC96);
+                c.drawLine(x, by + S(38), x - S(34),
+                        by + S(86) + (float) Math.sin(
+                                t * 5 + i) * S(10), paint);
+                paint.setStyle(Paint.Style.FILL);
+                dot(c, x, by + S(8), S(15), 0xFFFFCDa0);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1f, S(7)));
+                paint.setColor(0xFFDC3C32);
+                c.drawArc(new RectF(x - S(18), by - S(12),
+                        x + S(18), by + S(24)), 180, 180,
+                        false, paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
+            for (float bxx : new float[]{360, 392, 682}) {
+                float topX = X(bxx) + (float) Math.sin(
+                        t + bxx) * S(8);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1f, S(8)));
+                paint.setColor(0xFF46BE78);
+                c.drawLine(X(bxx), Y(304), topX, Y(62),
+                        paint);
+                paint.setStyle(Paint.Style.FILL);
+                for (int yy = 82; yy < 292; yy += 52) {
+                    paint.setColor(a(0xFF5ADC8C, 220));
+                    c.drawOval(new RectF(X(bxx) - S(34),
+                            Y(yy) - S(8), X(bxx) + S(4),
+                            Y(yy) + S(8)), paint);
+                    paint.setColor(a(0xFF46C878, 220));
+                    c.drawOval(new RectF(X(bxx),
+                            Y(yy + 18), X(bxx) + S(38),
+                            Y(yy + 34)), paint);
+                }
+            }
+            Path zong = new Path();
+            zong.moveTo(X(450), Y(62));
+            zong.lineTo(X(505), Y(127));
+            zong.lineTo(X(395), Y(127)); zong.close();
+            paint.setColor(0xFF46B464);
+            c.drawPath(zong, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(3.6f)));
+            paint.setColor(0xFFF0E6B4);
+            c.drawLine(X(450), Y(62), X(450), Y(127),
+                    paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+        // 七夕: milky way + magpie bridge + stars + lanterns
+        private void sceneQixi(Canvas c, double t) {
+            for (int i = 0; i < 80; i++)
+                dot(c, X((i * 37) % 668),
+                        Y(12 + (i * 53) % 290), S(1.6f),
+                        a(0xFFFFFFFF, 160));
+            for (int i = 0; i < 64; i++) {
+                double p = i / 63.0;
+                float x = X((float) (340 + p * 360));
+                float y = Y((float) (272 - p * 220))
+                        + (float) Math.sin(p * 9 + t) * S(12);
+                dot(c, x, y,
+                        S(3.4f + 5f * (float) Math.sin(
+                                p * Math.PI)),
+                        a(0xFFD2BEFF, 90));
+            }
+            star(c, X(430), Y(102), S(24), 0xFFFFDCa0,
+                    t * 0.5);
+            star(c, X(650), Y(82), S(24), 0xFFFFBEDC,
+                    -t * 0.5);
+            heart(c, X(540), Y(162)
+                    + (float) Math.sin(t * 2) * S(8),
+                    S(34), a(0xFFFF82BE, 230));
+            for (int i = 0; i < 9; i++) {
+                double p = i / 8.0;
+                float x = X((float) (400 + p * 280));
+                float y = Y(242)
+                        - (float) Math.sin(p * Math.PI)
+                                * S(70)
+                        + (float) Math.sin(t * 4 + i) * S(5);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xFF1E1E46);
+                c.drawOval(new RectF(x - S(16), y - S(7),
+                        x + S(16), y + S(7)), paint);
+                Path wing = new Path();
+                wing.moveTo(x - S(4), y);
+                wing.lineTo(x - S(24), y - S(20)
+                        - (float) Math.sin(t * 8 + i)
+                                * S(7));
+                wing.lineTo(x + S(8), y - S(4));
+                wing.close();
+                paint.setColor(0xFF5A78DC);
+                c.drawPath(wing, paint);
+                Path tail = new Path();
+                tail.moveTo(x + S(12), y);
+                tail.lineTo(x + S(34), y + S(12));
+                tail.lineTo(x + S(8), y + S(8));
+                tail.close();
+                paint.setColor(0xFF1E1E46);
+                c.drawPath(tail, paint);
+                dot(c, x + S(12), y - S(3), S(3),
+                        0xFFFFFFFF);
+            }
+            lantern(c, X(390), Y(242), S(54), S(66),
+                    0xFFB45AC8, "");
+            lantern(c, X(680), Y(242), S(54), S(66),
+                    0xFFDC5A96, "");
+        }
+        // 中秋: full moon + rabbit + clouds + 月 lantern
+        private void sceneMidautumn(Canvas c, double t) {
+            glow(c, X(580), Y(147), S(150), 0xFFFFE6AA, 110);
+            dot(c, X(580), Y(147), S(92), 0xFFFFF2CD);
+            float[][] craters = {{545, 117, 16},
+                    {610, 177, 12}, {625, 107, 9}};
+            for (float[] cr : craters)
+                dot(c, X(cr[0]), Y(cr[1]), S(cr[2]),
+                        0xFFEEDEB9);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFF786E96);
+            c.drawOval(new RectF(X(548), Y(162), X(612),
+                    Y(204)), paint);
+            c.drawOval(new RectF(X(596), Y(134), X(632),
+                    Y(170)), paint);
+            c.drawOval(new RectF(X(602), Y(88), X(614),
+                    Y(140)), paint);
+            c.drawOval(new RectF(X(620), Y(92), X(632),
+                    Y(142)), paint);
+            dot(c, X(620), Y(150), S(4), 0xFFFFFFFF);
+            cloud(c, X(460), Y(242), u * 0.9f,
+                    a(0xFFDCE6FF, 190));
+            cloud(c, X(660), Y(272), u * 0.75f,
+                    a(0xFFDCE6FF, 170));
+            glow(c, X(400), Y(162), S(56), 0xFFFFAA46, 60);
+            lantern(c, X(400), Y(162)
+                    + (float) Math.sin(t * 2) * S(6),
+                    S(72), S(88), 0xFFFFAA46, "月");
+            for (int i = 0; i < 30; i++)
+                dot(c, X((i * 61 + (float) (t * 16)) % 668),
+                        Y((float) ((i * 43 + t * 22) % 470)),
+                        S(3.6f), a(0xFFFFD678, 200));
+        }
+        // 国庆: waving flag + Tiananmen + doves + fireworks
+        private void sceneGuoqing(Canvas c, double t) {
+            firework(c, X(160), Y(82), t, 0xFFFFDC78, 0.1);
+            firework(c, X(620), Y(62), t, 0xFFFFA078, 0.55);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(5.4f)));
+            paint.setColor(0xFFF0F0F0);
+            c.drawLine(X(430), Y(304), X(430), Y(62),
+                    paint);
+            Path flag = new Path();
+            for (int i = 0; i <= 12; i++) {
+                float x = X(430 + i * 18);
+                float y = Y(64) + (float) Math.sin(
+                        i * 0.7 + t * 4) * S(9);
+                if (i == 0) flag.moveTo(x, y);
+                else flag.lineTo(x, y);
+            }
+            for (int i = 12; i >= 0; i--) {
+                float x = X(430 + i * 18);
+                float y = Y(168) + (float) Math.sin(
+                        i * 0.7 + t * 4) * S(9);
+                flag.lineTo(x, y);
+            }
+            flag.close();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFFDE2028);
+            c.drawPath(flag, paint);
+            star(c, X(472), Y(94)
+                    + (float) Math.sin(t * 4) * S(4),
+                    S(20), 0xFFFFE15A, 0);
+            float[][] small = {{510, 80}, {522, 102},
+                    {522, 126}, {510, 146}};
+            for (float[] sm : small)
+                star(c, X(sm[0]), Y(sm[1]), S(7),
+                        0xFFFFE15A, 0);
+            paint.setColor(0xFF5A1016);
+            c.drawRect(X(470), Y(252), X(700), Y(304),
+                    paint);
+            Path roof1 = new Path();
+            roof1.moveTo(X(450), Y(254));
+            roof1.lineTo(X(585), Y(212));
+            roof1.lineTo(X(720), Y(254)); roof1.close();
+            paint.setColor(0xFF3C0A10);
+            c.drawPath(roof1, paint);
+            Path roof2 = new Path();
+            roof2.moveTo(X(500), Y(218));
+            roof2.lineTo(X(585), Y(188));
+            roof2.lineTo(X(670), Y(218)); roof2.close();
+            c.drawPath(roof2, paint);
+            paint.setColor(0xFFFFD68C);
+            for (int x = 492; x < 690; x += 36)
+                c.drawRect(X(x), Y(264), X(x + 16),
+                        Y(304), paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(3.6f)));
+            paint.setColor(0xFFFFFFFF);
+            for (int i = 0; i < 6; i++) {
+                float x = X(360 + (float) ((i * 90
+                        + t * 46) % 360));
+                float y = Y(92 + (i * 37) % 90);
+                c.drawArc(new RectF(x - S(18), y - S(10),
+                        x, y + S(10)), 200, 140, false,
+                        paint);
+                c.drawArc(new RectF(x, y - S(10),
+                        x + S(18), y + S(10)), 200, 140,
+                        false, paint);
+            }
+            paint.setStyle(Paint.Style.FILL);
+        }
+        // 万圣: crescent moon + haunted house + pumpkin + bats
+        private void sceneHalloween(Canvas c, double t) {
+            glow(c, X(620), Y(102), S(110), 0xFFFFDCAA, 90);
+            dot(c, X(620), Y(102), S(64), 0xFFFFEEC8);
+            dot(c, X(592), Y(90), S(56), skin.top);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xFF1A1430);
+            c.drawRect(X(470), Y(182), X(660), Y(304),
+                    paint);
+            Path roof = new Path();
+            roof.moveTo(X(450), Y(184));
+            roof.lineTo(X(565), Y(102));
+            roof.lineTo(X(680), Y(184)); roof.close();
+            paint.setColor(0xFF100C22);
+            c.drawPath(roof, paint);
+            paint.setColor(0xFF1A1430);
+            c.drawRect(X(610), Y(122), X(650), Y(304),
+                    paint);
+            Path tower = new Path();
+            tower.moveTo(X(600), Y(124));
+            tower.lineTo(X(630), Y(72));
+            tower.lineTo(X(660), Y(124)); tower.close();
+            paint.setColor(0xFF100C22);
+            c.drawPath(tower, paint);
+            float[][] wins = {{500, 212}, {555, 212},
+                    {620, 162}, {620, 232}};
+            for (float[] wn : wins) {
+                int al = 200 + (int) (55 * Math.sin(
+                        t * 5 + wn[0]));
+                paint.setColor(a(0xFFFFBE50, al));
+                c.drawRect(X(wn[0]), Y(wn[1]),
+                        X(wn[0] + 30), Y(wn[1] + 42),
+                        paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1f, S(2.6f)));
+                paint.setColor(0xFF281814);
+                c.drawLine(X(wn[0] + 15), Y(wn[1]),
+                        X(wn[0] + 15), Y(wn[1] + 42),
+                        paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
+            float px = X(420), py = Y(252);
+            paint.setColor(0xFFF0781E);
+            c.drawOval(new RectF(px - S(52), py - S(42),
+                    px + S(52), py + S(48)), paint);
+            paint.setColor(0xFF468C46);
+            c.drawRect(px - S(6), py - S(58), px + S(8),
+                    py - S(38), paint);
+            paint.setColor(0xFFFFE678);
+            Path eye1 = new Path();
+            eye1.moveTo(px - S(30), py - S(14));
+            eye1.lineTo(px - S(12), py - S(14));
+            eye1.lineTo(px - S(21), py + S(2));
+            eye1.close(); c.drawPath(eye1, paint);
+            Path eye2 = new Path();
+            eye2.moveTo(px + S(12), py - S(14));
+            eye2.lineTo(px + S(30), py - S(14));
+            eye2.lineTo(px + S(21), py + S(2));
+            eye2.close(); c.drawPath(eye2, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, S(6)));
+            paint.setColor(0xFFFFE678);
+            c.drawArc(new RectF(px - S(34), py - S(4),
+                    px + S(34), py + S(36)), 15, 150,
+                    false, paint);
+            paint.setStyle(Paint.Style.FILL);
+            for (int i = 0; i < 7; i++) {
+                float x = X(340 + (float) ((i * 83
+                        + t * 52) % 380));
+                float y = Y(62 + (i * 41) % 110)
+                        + (float) Math.sin(t * 3 + i)
+                                * S(8);
+                float fl = (float) Math.sin(t * 9 + i)
+                        * S(10);
+                Path bat = new Path();
+                bat.moveTo(x, y);
+                bat.lineTo(x - S(30), y - S(14) - fl);
+                bat.lineTo(x - S(12), y + S(4));
+                bat.lineTo(x, y - S(6));
+                bat.lineTo(x + S(12), y + S(4));
+                bat.lineTo(x + S(30), y - S(14) - fl);
+                bat.close();
+                paint.setColor(0xFF0C0A1C);
+                c.drawPath(bat, paint);
+                dot(c, x - S(4), y - S(2), S(2),
+                        0xFFFF5A5A);
+                dot(c, x + S(4), y - S(2), S(2),
+                        0xFFFF5A5A);
+            }
+            cloud(c, X(520), Y(304), u * 1.2f,
+                    a(0xFFC8BEE6, 90));
+        }
+        // 圣诞: tree + spiral chase lights + star + gifts
+        private void sceneXmas(Canvas c, double t) {
+            // aurora ribbons
             int[] aur = {0xFF34E6BE, 0xFF785AFF,
                     0xFFFF5AA0};
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeCap(Paint.Cap.ROUND);
             for (int k = 0; k < 3; k++) {
                 Path band = new Path();
-                float baseY = dp(26 + k * 22);
-                float amp = dp(13 - k * 2);
                 for (int i = 0; i <= 24; i++) {
-                    float x = w * i / 24f;
-                    float y = baseY + (float) Math.sin(
-                            x / dp(58) + k * 2.1 + t * 0.9)
-                            * amp + (float) Math.sin(
-                            x / dp(23) - t * 0.6 + k)
-                            * dp(3);
+                    float x = X(668f * i / 24f);
+                    float y = Y(26 + k * 22)
+                            + (float) Math.sin(x / S(58)
+                                    + k * 2.1 + t * 0.9)
+                                    * S(13 - k * 2);
                     if (i == 0) band.moveTo(x, y);
                     else band.lineTo(x, y);
                 }
                 for (int pass = 0; pass < 3; pass++) {
-                    paint.setStrokeWidth(dp(17 - pass * 6));
+                    paint.setStrokeWidth(
+                            Math.max(1f, S(17 - pass * 6)));
                     paint.setColor(a(aur[k],
                             14 + pass * 13));
                     c.drawPath(band, paint);
                 }
             }
-            // twinkle stars + sparkle crosses
             paint.setStyle(Paint.Style.FILL);
-            for (float[] sp : sparks) {
-                float x = sp[0] * w, y = sp[1] * h;
-                double tw = 0.5 + 0.5 * Math.sin(
-                        t * sp[2] * 2.2 + sp[3]);
-                int al = (int) (50 + 165 * tw);
-                float rad = dp(0.9f + (float) tw * 1.1f);
-                paint.setColor(a(0xFFFFFAE6, al));
-                c.drawCircle(x, y, rad, paint);
-                if (sp[2] > 1.55f) {
-                    float L = rad * 4.2f;
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(
-                            Math.max(1f, dp(0.8f)));
-                    paint.setColor(a(0xFFFFF0C8, al / 2));
-                    c.drawLine(x - L, y, x + L, y, paint);
-                    c.drawLine(x, y - L, x, y + L, paint);
-                    paint.setStyle(Paint.Style.FILL);
-                }
+            for (int layer = 0; layer < 6; layer++) {
+                float ww = 54 + layer * 30;
+                float yy = 82 + layer * 34;
+                Path tri = new Path();
+                tri.moveTo(X(575 - ww / 2), Y(yy + 62));
+                tri.lineTo(X(575 + ww / 2), Y(yy + 62));
+                tri.lineTo(X(575), Y(yy)); tri.close();
+                paint.setColor(blend(0xFF168254,
+                        0xFF0A4C3A, layer / 5f));
+                c.drawPath(tri, paint);
             }
-            // shooting star, once per 6s loop
-            double st = (t % 6.0) / 6.0;
-            if (st > 0.10 && st < 0.32) {
-                double pr = (st - 0.10) / 0.22;
-                float hx = (float) (w * 0.14
-                        + pr * w * 0.52);
-                float hy = (float) (dp(16)
-                        + pr * dp(52));
-                for (int i = 0; i < 20; i++) {
-                    float q = i / 20f;
-                    float x = hx - q * dp(58);
-                    float y = hy - q * dp(20);
-                    float rad = dp(2.1f) * (1 - q) + 0.5f;
-                    paint.setColor(a(0xFFFFF6DC,
-                            (int) (225 * (1 - q))));
-                    c.drawCircle(x, y, rad, paint);
-                }
-            }
-            // string-light chase across the top swag
-            int[] cols = {skin.acc, skin.acc2, skin.acc3,
-                    0xFFFFF0C8, 0xFFFF82C8};
-            for (int i = 0; i <= 20; i++) {
-                float x = w * 0.06f + i * w * 0.044f;
-                float y = dp(13) + (float) Math.sin(
-                        i / 20.0 * Math.PI) * dp(9);
+            double sp = 0.5 + 0.5 * Math.sin(t * 3.2);
+            glow(c, X(575), Y(60), S(46), 0xFFFFD66E,
+                    (int) (70 + 70 * sp));
+            star(c, X(575), Y(60),
+                    S(26) + (float) sp * S(3), 0xFFFFDC64,
+                    t * 0.4);
+            int[] cols = {0xFFFF5A5A, 0xFFFFD25A,
+                    0xFF64E6C8, 0xFF82B4FF, 0xFFFF8CD2};
+            for (int i = 0; i < 42; i++) {
+                double p = i / 41.0;
+                double ang = p * Math.PI * 5;
+                float x = X(575) + (float) Math.cos(ang)
+                        * S((float) (14 + p * 78));
+                float y = Y((float) (102 + p * 190));
                 double pulse = 0.5 + 0.5 * Math.sin(
-                        t * 5.0 - i * 1.05);
+                        t * 5 - i * 0.85);
                 int col = cols[i % cols.length];
-                paint.setColor(a(col,
-                        (int) (40 + 70 * pulse)));
-                c.drawCircle(x, y,
-                        dp(5.5f + (float) pulse * 2.5f),
-                        paint);
-                paint.setColor(a(col,
-                        (int) (150 + 105 * pulse)));
-                c.drawCircle(x, y,
-                        dp(2.2f + (float) pulse * 1.3f),
-                        paint);
-                paint.setColor(a(0xFFFFFFFF,
-                        (int) (120 + 100 * pulse)));
-                c.drawCircle(x - dp(0.7f), y - dp(0.7f),
-                        dp(0.8f), paint);
+                dot(c, x, y, S(5 + (float) pulse * 3),
+                        a(col, (int) (45 + 80 * pulse)));
+                dot(c, x, y, S(2.4f + (float) pulse * 1.6f),
+                        a(col, (int) (170 + 85 * pulse)));
             }
-            // falling snow (xmas/winter) / petals /
-            // rising embers, 3 parallax layers
+            float[] giftX = {470, 630};
+            int[] giftC = {0xFFD63446, 0xFF24A06E};
+            for (int gi = 0; gi < 2; gi++) {
+                paint.setColor(giftC[gi]);
+                c.drawRoundRect(new RectF(X(giftX[gi]),
+                        Y(248), X(giftX[gi] + 48), Y(288)),
+                        S(6), S(6), paint);
+                paint.setColor(0xFFFFE196);
+                c.drawRect(X(giftX[gi] + 21), Y(248),
+                        X(giftX[gi] + 27), Y(288), paint);
+            }
+            // string-light chase across the top
+            for (int i = 0; i <= 20; i++) {
+                float x = X(40 + i * 30);
+                float y = Y(13) + (float) Math.sin(
+                        i / 20.0 * Math.PI) * S(9);
+                double pulse = 0.5 + 0.5 * Math.sin(
+                        t * 5 - i * 1.05);
+                int col = cols[i % cols.length];
+                dot(c, x, y, S(5.5f + (float) pulse * 2.5f),
+                        a(col, (int) (40 + 70 * pulse)));
+                dot(c, x, y, S(2.2f + (float) pulse * 1.3f),
+                        a(col, (int) (160 + 95 * pulse)));
+            }
+        }
+        // seasonal / custom fallback: moon + stars + petals
+        private void sceneSeason(Canvas c, double t) {
+            glow(c, X(580), Y(130), S(130), skin.acc, 80);
+            dot(c, X(580), Y(130), S(62), 0xFFFFF2CD);
+            dot(c, X(552), Y(118), S(54), skin.top);
+            for (int i = 0; i < 36; i++) {
+                double tw = 0.5 + 0.5 * Math.sin(
+                        t * 2.2 + i * 1.7);
+                star(c, X((i * 97) % 668),
+                        Y(20 + (i * 61) % 240), S(6),
+                        a(0xFFFFF0C8, (int) (70 + 160 * tw)),
+                        t * 0.3 + i);
+            }
+            cloud(c, X(470), Y(258), u * 0.9f,
+                    a(0xFFFFFFFF, 150));
+        }
+        private void drawParticles(Canvas c, int w, int h,
+                                   double t) {
+            // per-theme particles, bounded 56
             boolean snow = "xmas".equals(id)
                     || "winter".equals(id);
-            boolean rise = "guoqing".equals(id)
-                    || "halloween".equals(id)
-                    || "autumn".equals(id)
-                    || "midautumn".equals(id)
-                    || "duanwu".equals(id)
-                    || "custom".equals(id);
-            for (float[] f : flakes) {
-                float layer = f[2];
-                double speed = (snow ? 0.045 : 0.03)
+            boolean petals = "spring".equals(id)
+                    || "valentine".equals(id)
+                    || "springseason".equals(id)
+                    || "children".equals(id);
+            boolean embers = "halloween".equals(id)
+                    || "guoqing".equals(id)
+                    || "autumn".equals(id);
+            boolean sparkle = "qixi".equals(id)
+                    || "midautumn".equals(id);
+            for (int i = 0; (snow || petals || embers
+                    || sparkle) && i < 56; i++) {
+                float seedX = (i * 137 % 668);
+                float seedY = (i * 89 % 304);
+                float layer = 0.35f + (i % 7) / 10f;
+                double speed = (snow ? 26 : 18)
                         * (0.5 + layer);
-                double prog = rise
-                        ? 1 - ((f[1] + t * speed) % 1.08)
-                        : (f[1] + t * speed) % 1.08;
-                float y = (float) (prog * (h + dp(16)))
-                        - dp(8);
-                float x = f[0] * w + (float) Math.sin(
-                        t * (0.9 + layer) + f[3])
-                        * dp(4 + layer * 7);
-                float rad = dp(0.9f + layer * 1.9f);
+                float y = embers
+                        ? Y(304 - (float) ((seedY
+                                + t * speed) % 330) + 12)
+                        : Y((float) ((seedY + t * speed)
+                                % 330) - 12);
+                float x = X(seedX) + (float) Math.sin(
+                        t * (0.9 + layer) + i * 1.3)
+                        * S(4 + layer * 7);
+                float rad = S(1.2f + layer * 2.2f);
                 int al = (int) (90 + 140 * layer);
-                int col = snow ? 0xFFFFFFFF
-                        : (f[4] < 0.4f ? skin.acc
-                                : f[4] < 0.75f ? skin.acc3
-                                        : skin.acc2);
-                paint.setColor(a(col, al));
                 if (snow) {
-                    c.drawCircle(x, y, rad, paint);
+                    dot(c, x, y, rad, a(0xFFFFFFFF, al));
                     if (layer > 0.88f) {
                         paint.setStyle(Paint.Style.STROKE);
                         paint.setStrokeWidth(
-                                Math.max(1f, dp(0.8f)));
-                        paint.setColor(a(col, al / 2));
+                                Math.max(1f, S(1)));
+                        paint.setColor(a(0xFFFFFFFF, al / 2));
                         float L = rad * 2;
                         c.drawLine(x - L, y, x + L, y,
                                 paint);
@@ -14928,84 +15664,34 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                                 paint);
                         paint.setStyle(Paint.Style.FILL);
                     }
-                } else if (rise) {
-                    paint.setColor(a(col, al / 3));
-                    c.drawCircle(x, y, rad * 2.4f, paint);
+                } else if (embers) {
+                    int col = i % 3 == 0 ? skin.acc
+                            : i % 3 == 1 ? skin.acc3
+                                    : skin.acc2;
+                    dot(c, x, y, rad * 2.2f, a(col, al / 3));
+                    dot(c, x, y, rad * 0.8f, a(col, al));
+                } else if (petals) {
+                    int col = "spring".equals(id)
+                            ? 0xFFFFBEBE
+                            : i % 2 == 0 ? skin.acc3
+                                    : skin.acc2;
+                    paint.setStyle(Paint.Style.FILL);
                     paint.setColor(a(col, al));
-                    c.drawCircle(x, y, rad * 0.8f, paint);
-                } else {
-                    c.save();
-                    c.translate(x, y);
-                    c.rotate((float) (t * 40 + f[3] * 57));
+                    c.save(); c.translate(x, y);
+                    c.rotate((float) (t * 40 + i * 37));
                     c.drawOval(new RectF(-rad * 1.5f,
                             -rad * 0.7f, rad * 1.5f,
                             rad * 0.7f), paint);
                     c.restore();
+                } else { // qixi / midautumn sparkles
+                    double tw = 0.5 + 0.5 * Math.sin(
+                            t * 2.4 + i * 2.1);
+                    dot(c, x, Y(seedY), rad * 0.8f,
+                            a(0xFFFFF0C8,
+                                    (int) (40 + 150 * tw)));
                 }
             }
-            // xmas tree spiral chase + star flare
-            if ("xmas".equals(id)) {
-                float rx = w * 0.80f;
-                float base = h - dp(14);
-                float top = base - dp(112);
-                for (int i = 0; i < 38; i++) {
-                    double frac = i / 37.0;
-                    double ang = frac * Math.PI * 5.2;
-                    float rad = dp(9) + (float) frac * dp(40);
-                    float x = rx + (float) Math.cos(ang)
-                            * rad;
-                    float y = top + dp(12)
-                            + (float) frac * dp(92);
-                    double pulse = 0.5 + 0.5 * Math.sin(
-                            t * 4.2 - i * 0.85);
-                    int col = cols[i % cols.length];
-                    paint.setColor(a(col,
-                            (int) (45 + 80 * pulse)));
-                    c.drawCircle(x, y,
-                            dp(5 + (float) pulse * 3), paint);
-                    paint.setColor(a(col,
-                            (int) (160 + 95 * pulse)));
-                    c.drawCircle(x, y,
-                            dp(2 + (float) pulse * 1.4f),
-                            paint);
-                }
-                float sx = rx, sy = base - dp(120);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeCap(Paint.Cap.ROUND);
-                for (int k = 0; k < 2; k++) {
-                    double ang = t * 0.7 + k * Math.PI / 2;
-                    float L = dp(26)
-                            + (float) Math.sin(t * 3.2)
-                                    * dp(4);
-                    paint.setStrokeWidth(dp(2.6f));
-                    paint.setColor(a(0xFFFFDC8C, 70));
-                    c.drawLine(
-                            sx - (float) Math.cos(ang) * L,
-                            sy - (float) Math.sin(ang) * L,
-                            sx + (float) Math.cos(ang) * L,
-                            sy + (float) Math.sin(ang) * L,
-                            paint);
-                    paint.setStrokeWidth(dp(1.2f));
-                    paint.setColor(a(0xFFFFE9B8, 150));
-                    c.drawLine(
-                            sx - (float) Math.cos(ang) * L,
-                            sy - (float) Math.sin(ang) * L,
-                            sx + (float) Math.cos(ang) * L,
-                            sy + (float) Math.sin(ang) * L,
-                            paint);
-                }
-                paint.setStyle(Paint.Style.FILL);
-                double sp2 = 0.5 + 0.5 * Math.sin(t * 3.2);
-                paint.setColor(a(0xFFFFD66E,
-                        (int) (60 + 70 * sp2)));
-                c.drawCircle(sx, sy, dp(15), paint);
-                star(c, sx, sy,
-                        dp(10) + (float) sp2 * dp(1.6f),
-                        0xFFFFD66E);
-            }
-            drawAnimTheme(c, w, h, t, id, cols);
-            // title gold shimmer sweep (under the text
-            // views, a soft light band over title area)
+            // title shimmer + countdown glow (all themes)
             double sweep = (t * 0.16) % 1.5 - 0.25;
             float sx2 = (float) (sweep * w * 0.72f);
             Path shim = new Path();
@@ -15014,6 +15700,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             shim.lineTo(sx2 + dp(14), dp(104));
             shim.lineTo(sx2 - dp(30), dp(104));
             shim.close();
+            paint.setStyle(Paint.Style.FILL);
             paint.setShader(new LinearGradient(
                     sx2 - dp(30), 0, sx2 + dp(44), 0,
                     new int[]{0x00000000,
@@ -15021,1079 +15708,9 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     null, Shader.TileMode.CLAMP));
             c.drawPath(shim, paint);
             paint.setShader(null);
-            // countdown chip breathing glow
             double bp = 0.5 + 0.5 * Math.sin(t * 2.6);
-            paint.setShader(new android.graphics
-                    .RadialGradient(dp(104), dp(138),
-                            dp(88), new int[]{
-                                    a(skin.acc,
-                                            (int) (26 + 34 * bp)),
-                                    0x00000000}, null,
-                            Shader.TileMode.CLAMP));
-            c.drawCircle(dp(104), dp(138), dp(88), paint);
-            paint.setShader(null);
-            c.restore();
-        }
-        private int a(int color, int alpha) {
-            return withAlpha(color, alpha);
-        }
-        /** v3.43 boss: 每个节日动画都做, 同一标准.
-         *  Per-theme animated accents over the static
-         *  scene; bounded counts, same ticker. */
-        private void drawAnimTheme(Canvas c, int w, int h,
-                                   double t, String id,
-                                   int[] cols) {
-            float rx = w * 0.80f;
-            switch (id) {
-                case "spring": case "guoqing": {
-                    // fireworks: expanding burst cycles
-                    float[][] ctr = {{0.66f, 52}, {0.90f, 40},
-                            {0.79f, 88}};
-                    for (int b = 0; b < 3; b++) {
-                        double cyc = (t * 0.42 + b * 0.37)
-                                % 1.0;
-                        float cx = w * ctr[b][0];
-                        float cy = dp(ctr[b][1]);
-                        float rad = dp(8)
-                                + (float) cyc * dp(34);
-                        int al = (int) (230 * (1 - cyc));
-                        int col = cols[b % cols.length];
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(
-                                Math.max(1f, dp(1.3f)));
-                        for (int i = 0; i < 16; i++) {
-                            double ang = i / 16.0
-                                    * Math.PI * 2 + b;
-                            float x2 = cx + (float)
-                                    Math.cos(ang) * rad;
-                            float y2 = cy + (float)
-                                    Math.sin(ang) * rad
-                                    + (float) (cyc * cyc)
-                                            * dp(9);
-                            paint.setColor(a(col, al / 2));
-                            c.drawLine(cx + (float)
-                                            Math.cos(ang)
-                                            * rad * 0.55f,
-                                    cy + (float) Math.sin(ang)
-                                            * rad * 0.55f,
-                                    x2, y2, paint);
-                            paint.setStyle(
-                                    Paint.Style.FILL);
-                            paint.setColor(a(col, al));
-                            c.drawCircle(x2, y2,
-                                    dp(1.8f), paint);
-                            paint.setStyle(
-                                    Paint.Style.STROKE);
-                        }
-                        paint.setStyle(Paint.Style.FILL);
-                    }
-                    // lantern sway glow
-                    for (float lx : new float[]{w * 0.64f,
-                            w * 0.91f}) {
-                        double sw = Math.sin(t * 1.6
-                                + lx) * dp(3);
-                        double pu = 0.5 + 0.5 * Math.sin(
-                                t * 2.8 + lx);
-                        paint.setColor(a(0xFFFF9A3C,
-                                (int) (36 + 44 * pu)));
-                        c.drawCircle(lx + (float) sw,
-                                dp(52), dp(30), paint);
-                    }
-                    break;
-                }
-                case "valentine": case "qixi": {
-                    // hearts floating up with sway
-                    for (int i = 0; i < 16; i++) {
-                        double prog = (i / 16.0
-                                + t * 0.055) % 1.0;
-                        float x = w * (0.54f
-                                + (i * 37 % 44) / 100f)
-                                + (float) Math.sin(
-                                        t * 1.4 + i * 1.7)
-                                        * dp(7);
-                        float y = (float) ((1 - prog)
-                                * (h + dp(20))) - dp(8);
-                        float sz = dp(4 + (i % 4) * 2.2f);
-                        int al = (int) (200
-                                * Math.sin(prog * Math.PI));
-                        heart(c, x, y, sz, a(
-                                cols[i % cols.length],
-                                Math.max(0, al)));
-                    }
-                    double pu = 0.5 + 0.5 * Math.sin(t * 2.2);
-                    paint.setColor(a(skin.acc2,
-                            (int) (30 + 40 * pu)));
-                    c.drawCircle(rx, h * 0.50f,
-                            dp(56) + (float) pu * dp(7),
-                            paint);
-                    break;
-                }
-                case "midautumn": case "custom":
-                case "winter": case "springseason":
-                case "autumn": {
-                    // moon halo breathing rings
-                    float mx = "midautumn".equals(id)
-                            ? rx : rx;
-                    float my = "midautumn".equals(id)
-                            ? dp(58) : dp(56);
-                    for (int k = 0; k < 3; k++) {
-                        double cyc = (t * 0.3 + k / 3.0)
-                                % 1.0;
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(
-                                Math.max(1f, dp(1.4f)));
-                        paint.setColor(a(skin.acc,
-                                (int) (120 * (1 - cyc))));
-                        c.drawCircle(mx, my, dp(38)
-                                + (float) cyc * dp(30),
-                                paint);
-                    }
-                    paint.setStyle(Paint.Style.FILL);
-                    double pu = 0.5 + 0.5 * Math.sin(t * 2.0);
-                    paint.setColor(a(0xFFFFECBE,
-                            (int) (34 + 40 * pu)));
-                    c.drawCircle(mx, my, dp(48), paint);
-                    break;
-                }
-                case "halloween": {
-                    // bats crossing with flapping wings
-                    paint.setColor(0xE6080612);
-                    for (int b = 0; b < 4; b++) {
-                        double prog = (t * 0.07
-                                + b * 0.27) % 1.15;
-                        float cx = (float) (prog * w * 1.1)
-                                - w * 0.05f;
-                        float cy = dp(34 + b * 22)
-                                + (float) Math.sin(
-                                        t * 2.1 + b * 2)
-                                        * dp(6);
-                        float sz = dp(11 + b * 2);
-                        float flap = (float) Math.sin(
-                                t * 14 + b * 2.4) * sz * 0.4f;
-                        Path bat = new Path();
-                        bat.moveTo(cx - sz, cy + flap);
-                        bat.lineTo(cx - sz * 0.45f,
-                                cy - sz * 0.4f);
-                        bat.lineTo(cx, cy - sz * 0.15f);
-                        bat.lineTo(cx + sz * 0.45f,
-                                cy - sz * 0.4f);
-                        bat.lineTo(cx + sz, cy + flap);
-                        bat.lineTo(cx + sz * 0.4f,
-                                cy + sz * 0.3f);
-                        bat.lineTo(cx, cy + sz * 0.05f);
-                        bat.lineTo(cx - sz * 0.4f,
-                                cy + sz * 0.3f);
-                        bat.close();
-                        c.drawPath(bat, paint);
-                    }
-                    // pumpkin flicker
-                    double fl = 0.5 + 0.5 * Math.sin(
-                            t * 9) * Math.sin(t * 3.7);
-                    paint.setColor(a(0xFFFF9638,
-                            (int) (36 + 60 * fl)));
-                    c.drawCircle(w * 0.90f, h - dp(26),
-                            dp(34), paint);
-                    break;
-                }
-                case "duanwu": {
-                    // moving waves + drum glow pulse
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(dp(2.2f));
-                    for (int rowI = 0; rowI < 3; rowI++) {
-                        paint.setColor(a(skin.acc2,
-                                0x99 - rowI * 0x22));
-                        Path wave = new Path();
-                        float wy = h - dp(16)
-                                + rowI * dp(7);
-                        for (int i = 0; i <= 20; i++) {
-                            float x = w * 0.50f
-                                    + i * w * 0.026f;
-                            float y = wy + (float) Math.sin(
-                                    i * 1.1 - t * 3.2
-                                            + rowI * 1.3)
-                                    * dp(3);
-                            if (i == 0) wave.moveTo(x, y);
-                            else wave.lineTo(x, y);
-                        }
-                        c.drawPath(wave, paint);
-                    }
-                    paint.setStyle(Paint.Style.FILL);
-                    double pu = 0.5 + 0.5 * Math.sin(t * 3.4);
-                    paint.setColor(a(skin.acc,
-                            (int) (40 + 55 * pu)));
-                    c.drawCircle(w * 0.76f, h - dp(46),
-                            dp(20) + (float) pu * dp(5),
-                            paint);
-                    break;
-                }
-                case "children": {
-                    // balloons bobbing on strings
-                    float[][] bal = {{0.66f, 52},
-                            {0.80f, 38}, {0.92f, 58}};
-                    for (int i = 0; i < 3; i++) {
-                        float cx = w * bal[i][0]
-                                + (float) Math.sin(
-                                        t * 1.2 + i * 2.1)
-                                        * dp(4);
-                        float cy = dp(bal[i][1])
-                                + (float) Math.sin(
-                                        t * 1.7 + i * 1.4)
-                                        * dp(5);
-                        paint.setColor(a(cols[i
-                                % cols.length], 0x55));
-                        c.drawCircle(cx, cy, dp(30), paint);
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(
-                                Math.max(1f, dp(1.1f)));
-                        paint.setColor(a(0xFFFFFFFF, 0x99));
-                        Path str = new Path();
-                        str.moveTo(cx, cy + dp(22));
-                        str.quadTo(cx + (float) Math.sin(
-                                        t * 2 + i) * dp(8),
-                                cy + dp(48), cx - dp(2),
-                                h - dp(14));
-                        c.drawPath(str, paint);
-                        paint.setStyle(Paint.Style.FILL);
-                    }
-                    break;
-                }
-                case "mayday": case "summer": {
-                    // rotating sun rays
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeCap(Paint.Cap.ROUND);
-                    for (int i = 0; i < 12; i++) {
-                        double ang = i / 12.0 * Math.PI * 2
-                                + t * 0.35;
-                        double pu = 0.5 + 0.5 * Math.sin(
-                                t * 2.6 + i * 1.1);
-                        paint.setStrokeWidth(dp(3));
-                        paint.setColor(a(skin.acc,
-                                (int) (90 + 110 * pu)));
-                        c.drawLine(rx + (float) Math.cos(ang)
-                                        * dp(34),
-                                dp(58) + (float) Math.sin(ang)
-                                        * dp(34),
-                                rx + (float) Math.cos(ang)
-                                        * (dp(44)
-                                                + (float) pu
-                                                        * dp(6)),
-                                dp(58) + (float) Math.sin(ang)
-                                        * (dp(44)
-                                                + (float) pu
-                                                        * dp(6)),
-                                paint);
-                    }
-                    paint.setStyle(Paint.Style.FILL);
-                    double pu2 = 0.5 + 0.5
-                            * Math.sin(t * 2.4);
-                    paint.setColor(a(0xFFFFE2A0,
-                            (int) (36 + 42 * pu2)));
-                    c.drawCircle(rx, dp(58), dp(42), paint);
-                    break;
-                }
-                default: break; // xmas: tree spiral above
-            }
-        }
-        private void drawStatic(Canvas c) {
-            int w = getWidth(), h = getHeight();
-            if (w <= 0 || h <= 0) return;
-            float r = dp(22);
-            paint.reset();
-            paint.setAntiAlias(true);
-            paint.setAlpha(255);
-            int pct = Math.max(85, glassAlphaPct);
-            Path clip = new Path();
-            clip.addRoundRect(new RectF(0, 0, w, h), r, r,
-                    Path.Direction.CW);
-            c.save();
-            c.clipPath(clip);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setShader(new LinearGradient(0, 0, w, h,
-                    scaleGlassAlpha(skin.top, pct),
-                    scaleGlassAlpha(skin.bot, pct),
-                    Shader.TileMode.CLAMP));
-            c.drawRoundRect(new RectF(0, 0, w, h), r, r,
-                    paint);
-            paint.setShader(new android.graphics
-                    .RadialGradient(w * 0.88f, h * 0.30f,
-                    w * 0.55f,
-                    new int[]{a(skin.acc2, 0x4D), 0x00000000},
-                    null, Shader.TileMode.CLAMP));
-            c.drawRect(0, 0, w, h, paint);
-            paint.setShader(new android.graphics
-                    .RadialGradient(w * 0.10f, h * 0.95f,
-                    w * 0.6f,
-                    new int[]{a(skin.acc, 0x38), 0x00000000},
-                    null, Shader.TileMode.CLAMP));
-            c.drawRect(0, 0, w, h, paint);
-            paint.setShader(null);
-            // fine dot pattern + ambient particles
-            paint.setColor(0x1AFFFFFF);
-            for (float y = dp(14); y < h; y += dp(22))
-                for (float x = dp(12)
-                        + ((int) (y / dp(22)) % 2) * dp(11);
-                        x < w; x += dp(22))
-                    c.drawCircle(x, y, Math.max(1f, dp(0.8f)),
-                            paint);
-            java.util.Random rnd = new java.util.Random(
-                    festThemeId(fest).hashCode() * 31L + 7);
-            for (int i = 0; i < 52; i++) {
-                float x = rnd.nextFloat() * w;
-                float y = rnd.nextFloat() * h;
-                paint.setColor(a(0xFFFFFFFF,
-                        36 + rnd.nextInt(110)));
-                c.drawCircle(x, y,
-                        dp(0.8f + rnd.nextFloat() * 1.1f),
-                        paint);
-            }
-            drawScene(c, w, h, rnd);
-            c.restore();
-            // double gold frame + corner ornaments
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Math.max(1f, dp(1.4f)));
-            paint.setColor(a(skin.acc, 0xFF));
-            c.drawRoundRect(new RectF(dp(1), dp(1),
-                    w - dp(1), h - dp(1)), r, r, paint);
-            paint.setStrokeWidth(Math.max(1f, dp(0.9f)));
-            paint.setColor(a(skin.acc, 0x99));
-            c.drawRoundRect(new RectF(dp(7), dp(7),
-                    w - dp(7), h - dp(7)), dp(17), dp(17),
-                    paint);
-            paint.setStrokeWidth(Math.max(1f, dp(1.6f)));
-            paint.setColor(a(skin.acc, 0xE6));
-            float[][] corners = {{dp(7), dp(7), 1, 1},
-                    {w - dp(7), dp(7), -1, 1},
-                    {dp(7), h - dp(7), 1, -1},
-                    {w - dp(7), h - dp(7), -1, -1}};
-            for (float[] cn : corners) {
-                Path p = new Path();
-                p.moveTo(cn[0], cn[1] + cn[3] * dp(17));
-                p.lineTo(cn[0], cn[1]);
-                p.lineTo(cn[0] + cn[2] * dp(17), cn[1]);
-                c.drawPath(p, paint);
-                paint.setStyle(Paint.Style.FILL);
-                c.drawCircle(cn[0] + cn[2] * dp(22),
-                        cn[1] + cn[3] * dp(2), dp(2), paint);
-                paint.setStyle(Paint.Style.STROKE);
-            }
-            paint.setStyle(Paint.Style.FILL);
-        }
-        private void star(Canvas c, float cx, float cy,
-                          float rad, int color) {
-            Path p = new Path();
-            for (int i = 0; i < 10; i++) {
-                double ang = -Math.PI / 2 + i * Math.PI / 5;
-                float rr = i % 2 == 0 ? rad : rad * 0.45f;
-                float x = cx + (float) Math.cos(ang) * rr;
-                float y = cy + (float) Math.sin(ang) * rr;
-                if (i == 0) p.moveTo(x, y); else p.lineTo(x, y);
-            }
-            p.close();
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(color);
-            c.drawPath(p, paint);
-        }
-        private void heart(Canvas c, float cx, float cy,
-                           float s, int color) {
-            Path p = new Path();
-            p.moveTo(cx, cy + s * 0.85f);
-            p.cubicTo(cx - s * 1.25f, cy + s * 0.1f,
-                    cx - s * 0.72f, cy - s * 0.95f,
-                    cx, cy - s * 0.32f);
-            p.cubicTo(cx + s * 0.72f, cy - s * 0.95f,
-                    cx + s * 1.25f, cy + s * 0.1f,
-                    cx, cy + s * 0.85f);
-            p.close();
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(color);
-            c.drawPath(p, paint);
-        }
-        private void firework(Canvas c, float cx, float cy,
-                              float rad, int color,
-                              java.util.Random rnd) {
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Math.max(1f, dp(1.3f)));
-            for (int i = 0; i < 20; i++) {
-                double ang = i / 20.0 * Math.PI * 2;
-                float len = rad * (0.65f
-                        + rnd.nextFloat() * 0.35f);
-                float x2 = cx + (float) Math.cos(ang) * len;
-                float y2 = cy + (float) Math.sin(ang) * len;
-                paint.setColor(a(color, 0xAA));
-                c.drawLine(cx + (float) Math.cos(ang)
-                                * rad * 0.25f,
-                        cy + (float) Math.sin(ang)
-                                * rad * 0.25f, x2, y2, paint);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(a(color, 0xF2));
-                c.drawCircle(x2, y2, dp(1.7f), paint);
-                paint.setStyle(Paint.Style.STROKE);
-            }
-            paint.setStyle(Paint.Style.FILL);
-        }
-        private void lantern(Canvas c, float cx, float top,
-                             float s, boolean fu) {
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Math.max(1f, dp(1.2f)));
-            paint.setColor(a(skin.acc, 0xDC));
-            c.drawLine(cx, top, cx, top + dp(13), paint);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(0xF2CE2A24);
-            RectF body = new RectF(cx - s, top + dp(13),
-                    cx + s, top + dp(13) + s * 2.05f);
-            c.drawOval(body, paint);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setColor(skin.acc);
-            c.drawOval(body, paint);
-            paint.setColor(a(skin.acc, 0x82));
-            for (float k : new float[]{-0.55f, 0f, 0.55f}) {
-                float hw = s * (1 - Math.abs(k) * 0.55f);
-                c.drawOval(new RectF(cx - hw, body.top,
-                        cx + hw, body.bottom), paint);
-            }
-            if (fu) {
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(0xFFFFE08C);
-                paint.setTextSize(s * 0.95f);
-                paint.setTypeface(Typeface.create("serif",
-                        Typeface.BOLD));
-                paint.setTextAlign(Paint.Align.CENTER);
-                Paint.FontMetrics fm = paint.getFontMetrics();
-                c.drawText("福", cx, body.centerY()
-                        - (fm.ascent + fm.descent) / 2, paint);
-                paint.setTextAlign(Paint.Align.LEFT);
-            }
-            paint.setStrokeWidth(Math.max(1f, dp(1.2f)));
-            paint.setColor(a(skin.acc, 0xE6));
-            for (int i = 0; i < 5; i++) {
-                float x = cx - s * 0.6f + i * s * 0.3f;
-                c.drawLine(x, body.bottom, x,
-                        body.bottom + dp(15), paint);
-            }
-            paint.setStyle(Paint.Style.FILL);
-        }
-        private void moon(Canvas c, float cx, float cy,
-                          float rad, int color) {
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(a(color, 0x40));
-            c.drawCircle(cx, cy, rad * 1.45f, paint);
-            paint.setColor(a(color, 0xFA));
-            c.drawCircle(cx, cy, rad, paint);
-            paint.setColor(a(0xFFF4D6A0, 0x66));
-            c.drawCircle(cx - rad * 0.3f, cy - rad * 0.25f,
-                    rad * 0.22f, paint);
-            c.drawCircle(cx + rad * 0.25f, cy + rad * 0.3f,
-                    rad * 0.16f, paint);
-        }
-        private void drawScene(Canvas c, int w, int h,
-                               java.util.Random rnd) {
-            String id = festThemeId(fest);
-            float rx = w * 0.80f; // scene centre x
-            paint.setStyle(Paint.Style.FILL);
-            switch (id) {
-                case "xmas": {
-                    // garland swag with bulbs
-                    int[] cols = {skin.acc, skin.acc2,
-                            skin.acc3, 0xFFFFF0C8};
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(Math.max(1f, dp(1)));
-                    paint.setColor(0x59FFFFFF);
-                    Path swag = new Path();
-                    for (int i = 0; i <= 20; i++) {
-                        float x = w * 0.44f + i * w * 0.021f;
-                        float y = dp(16) + (float) Math.sin(
-                                i / 20.0 * Math.PI) * dp(11);
-                        if (i == 0) swag.moveTo(x, y);
-                        else swag.lineTo(x, y);
-                    }
-                    c.drawPath(swag, paint);
-                    paint.setStyle(Paint.Style.FILL);
-                    for (int i = 0; i <= 20; i += 2) {
-                        float x = w * 0.44f + i * w * 0.021f;
-                        float y = dp(16) + (float) Math.sin(
-                                i / 20.0 * Math.PI) * dp(11);
-                        paint.setColor(a(cols[(i / 2) % 4],
-                                0xEB));
-                        c.drawOval(new RectF(x - dp(3),
-                                y + dp(1), x + dp(3),
-                                y + dp(8)), paint);
-                    }
-                    // glow behind the tree so the scene
-                    // reads on a dark panel in daylight
-                    paint.setShader(new android.graphics
-                            .RadialGradient(rx, h * 0.52f,
-                            dp(96), new int[]{
-                                    a(0xFF3ECF8E, 0x59),
-                                    0x00000000}, null,
-                            Shader.TileMode.CLAMP));
-                    c.drawCircle(rx, h * 0.52f, dp(96),
-                            paint);
-                    paint.setShader(null);
-                    // layered pine tree
-                    float base = h - dp(14);
-                    float[][] tiers = {{52, 48}, {42, 70},
-                            {31, 92}, {20, 112}};
-                    for (float[] t : tiers) {
-                        float hw = dp(t[0]);
-                        float ty = base - dp(t[1]);
-                        Path tri = new Path();
-                        tri.moveTo(rx - hw, ty + dp(38));
-                        tri.lineTo(rx + hw, ty + dp(38));
-                        tri.lineTo(rx, ty);
-                        tri.close();
-                        paint.setColor(0xFF1E7A52);
-                        c.drawPath(tri, paint);
-                        Path half = new Path();
-                        half.moveTo(rx - hw, ty + dp(38));
-                        half.lineTo(rx, ty);
-                        half.lineTo(rx, ty + dp(38));
-                        half.close();
-                        paint.setColor(0xFF2FA36B);
-                        c.drawPath(half, paint);
-                    }
-                    paint.setColor(0xFF5C3A24);
-                    c.drawRect(rx - dp(5), base - dp(6),
-                            rx + dp(5), base + dp(4), paint);
-                    star(c, rx, base - dp(120), dp(10),
-                            0xFFFFD66E);
-                    for (int i = 0; i < 30; i++) {
-                        float y = base - dp(18)
-                                - rnd.nextFloat() * dp(88);
-                        float spread = dp(12)
-                                + (base - y) * 0.30f;
-                        float x = rx + (rnd.nextFloat() * 2 - 1)
-                                * spread;
-                        int col = cols[rnd.nextInt(4)];
-                        paint.setColor(a(col, 0x73));
-                        c.drawCircle(x, y, dp(6.5f), paint);
-                        paint.setColor(a(col, 0xFF));
-                        c.drawCircle(x, y, dp(3), paint);
-                    }
-                    // snow + gifts
-                    paint.setColor(0xFFF4F9FF);
-                    c.drawOval(new RectF(rx - dp(70),
-                            h - dp(20), rx + dp(70),
-                            h), paint);
-                    float[] gx = {rx - dp(52), rx - dp(30),
-                            rx + dp(34)};
-                    int[] gc = {skin.acc2, skin.acc3, skin.acc};
-                    for (int i = 0; i < 3; i++) {
-                        paint.setColor(a(gc[i], 0xF5));
-                        c.drawRect(gx[i], h - dp(26),
-                                gx[i] + dp(17), h - dp(11),
-                                paint);
-                        paint.setColor(0xDCFFFFFF);
-                        c.drawRect(gx[i] + dp(7), h - dp(26),
-                                gx[i] + dp(10), h - dp(11),
-                                paint);
-                        c.drawRect(gx[i], h - dp(20),
-                                gx[i] + dp(17), h - dp(17),
-                                paint);
-                    }
-                    break;
-                }
-                case "spring": {
-                    firework(c, w * 0.66f, dp(52), dp(36),
-                            skin.acc, rnd);
-                    firework(c, w * 0.90f, dp(40), dp(25),
-                            skin.acc2, rnd);
-                    firework(c, w * 0.80f, dp(88), dp(20),
-                            skin.acc3, rnd);
-                    lantern(c, w * 0.64f, dp(26), dp(17), true);
-                    lantern(c, w * 0.91f, dp(20), dp(21), true);
-                    for (float gx : new float[]{w * 0.68f,
-                            w * 0.79f, w * 0.90f}) {
-                        Path ingot = new Path();
-                        ingot.moveTo(gx - dp(15), h - dp(12));
-                        ingot.lineTo(gx + dp(15), h - dp(12));
-                        ingot.lineTo(gx + dp(8), h - dp(23));
-                        ingot.lineTo(gx - dp(8), h - dp(23));
-                        ingot.close();
-                        paint.setColor(a(skin.acc, 0xF5));
-                        c.drawPath(ingot, paint);
-                        paint.setColor(0xFFFFE08C);
-                        c.drawOval(new RectF(gx - dp(7),
-                                h - dp(30), gx + dp(7),
-                                h - dp(20)), paint);
-                    }
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(Math.max(1f, dp(1.2f)));
-                    for (int i = 0; i < 16; i++) {
-                        float x = w * 0.58f
-                                + rnd.nextFloat() * w * 0.40f;
-                        float y = dp(96)
-                                + rnd.nextFloat() * (h - dp(116));
-                        paint.setColor(a(skin.acc, 0xC8));
-                        c.drawCircle(x, y, dp(3.2f), paint);
-                    }
-                    paint.setStyle(Paint.Style.FILL);
-                    break;
-                }
-                case "valentine": case "qixi": {
-                    paint.setColor(a(skin.acc2, 0x33));
-                    c.drawCircle(rx, h * 0.52f, dp(58), paint);
-                    heart(c, rx, h * 0.50f, dp(44),
-                            a(skin.acc2, 0xEB));
-                    heart(c, rx, h * 0.50f, dp(34),
-                            a(0xFFFF96BE, 0xC8));
-                    heart(c, rx, h * 0.50f, dp(21),
-                            a(0xFFFFCDDE, 0xDC));
-                    int[] cols = {skin.acc, skin.acc2,
-                            skin.acc3};
-                    for (int i = 0; i < 18; i++) {
-                        float x = w * 0.56f
-                                + rnd.nextFloat() * w * 0.42f;
-                        float y = dp(18)
-                                + rnd.nextFloat() * (h - dp(36));
-                        heart(c, x, y, dp(4)
-                                + rnd.nextFloat() * dp(7),
-                                a(cols[rnd.nextInt(3)],
-                                        60 + rnd.nextInt(120)));
-                    }
-                    if ("qixi".equals(id)) {
-                        // magpie bridge arc + moon
-                        moon(c, w * 0.93f, dp(34), dp(15),
-                                0xFFFFECBE);
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(dp(3));
-                        paint.setColor(a(skin.acc, 0x99));
-                        c.drawArc(new RectF(w * 0.52f, h * 0.34f,
-                                w * 1.02f, h * 1.06f),
-                                180, 180, false, paint);
-                        paint.setStyle(Paint.Style.FILL);
-                    } else {
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(Math.max(1f,
-                                dp(1.6f)));
-                        paint.setColor(a(0xFF46AA6E, 0xDC));
-                        for (float gx : new float[]{w * 0.62f,
-                                w * 0.70f, w * 0.88f,
-                                w * 0.95f}) {
-                            c.drawLine(gx, h - dp(8),
-                                    gx + dp(4), h - dp(34),
-                                    paint);
-                        }
-                        paint.setStyle(Paint.Style.FILL);
-                        for (float gx : new float[]{w * 0.62f,
-                                w * 0.70f, w * 0.88f,
-                                w * 0.95f})
-                            heart(c, gx + dp(4), h - dp(40),
-                                    dp(7), a(skin.acc2, 0xF5));
-                    }
-                    break;
-                }
-                case "midautumn": {
-                    moon(c, rx, dp(58), dp(36), 0xFFFFECBE);
-                    // osmanthus branch
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(dp(3));
-                    paint.setColor(0xFF463022);
-                    Path br = new Path();
-                    br.moveTo(w, dp(14));
-                    br.lineTo(w * 0.88f, dp(26));
-                    br.lineTo(w * 0.80f, dp(20));
-                    br.lineTo(w * 0.74f, dp(34));
-                    c.drawPath(br, paint);
-                    paint.setStyle(Paint.Style.FILL);
-                    for (int i = 0; i < 34; i++) {
-                        float x = w * 0.72f
-                                + rnd.nextFloat() * w * 0.28f;
-                        float y = dp(10)
-                                + rnd.nextFloat() * dp(38);
-                        paint.setColor(a(skin.acc,
-                                150 + rnd.nextInt(105)));
-                        c.drawCircle(x, y, dp(1.8f), paint);
-                    }
-                    // rooftops + lanterns
-                    paint.setColor(0xF50E1228);
-                    Path roof1 = new Path();
-                    roof1.moveTo(w * 0.54f, h);
-                    roof1.lineTo(w * 0.54f, h - dp(26));
-                    roof1.lineTo(w * 0.68f, h - dp(42));
-                    roof1.lineTo(w * 0.82f, h - dp(26));
-                    roof1.lineTo(w * 0.82f, h);
-                    roof1.close();
-                    c.drawPath(roof1, paint);
-                    paint.setColor(0xF50A0E22);
-                    Path roof2 = new Path();
-                    roof2.moveTo(w * 0.74f, h);
-                    roof2.lineTo(w * 0.74f, h - dp(18));
-                    roof2.lineTo(w * 0.88f, h - dp(32));
-                    roof2.lineTo(w, h - dp(18));
-                    roof2.lineTo(w, h);
-                    roof2.close();
-                    c.drawPath(roof2, paint);
-                    for (float gx : new float[]{w * 0.60f,
-                            w * 0.70f, w * 0.82f, w * 0.93f}) {
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(Math.max(1f,
-                                dp(1)));
-                        paint.setColor(a(skin.acc, 0xDC));
-                        c.drawLine(gx, h - dp(34), gx,
-                                h - dp(26), paint);
-                        paint.setStyle(Paint.Style.FILL);
-                        paint.setColor(0xF5F07846);
-                        c.drawOval(new RectF(gx - dp(6),
-                                h - dp(26), gx + dp(6),
-                                h - dp(13)), paint);
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setColor(skin.acc);
-                        c.drawOval(new RectF(gx - dp(6),
-                                h - dp(26), gx + dp(6),
-                                h - dp(13)), paint);
-                        paint.setStyle(Paint.Style.FILL);
-                    }
-                    break;
-                }
-                case "guoqing": {
-                    firework(c, w * 0.68f, dp(48), dp(34),
-                            skin.acc, rnd);
-                    firework(c, w * 0.91f, dp(38), dp(24),
-                            skin.acc2, rnd);
-                    int[] rib = {skin.acc2, skin.acc,
-                            0xFFFFF0D2};
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(dp(4));
-                    for (int k = 0; k < 3; k++) {
-                        paint.setColor(a(rib[k], 0x96));
-                        Path p = new Path();
-                        for (int i = 0; i <= 12; i++) {
-                            float x = w * 0.52f
-                                    + i * w * 0.042f;
-                            float y = h - dp(52) - k * dp(13)
-                                    - i * dp(1.6f)
-                                    + (float) Math.sin(i * 0.9)
-                                            * dp(5);
-                            if (i == 0) p.moveTo(x, y);
-                            else p.lineTo(x, y);
-                        }
-                        c.drawPath(p, paint);
-                    }
-                    paint.setStyle(Paint.Style.FILL);
-                    star(c, rx, dp(82), dp(15), skin.acc);
-                    // great-wall silhouette
-                    paint.setColor(0xFA101026);
-                    float wy = h - dp(30);
-                    Path wall = new Path();
-                    wall.moveTo(w * 0.54f, h);
-                    wall.lineTo(w * 0.54f, wy);
-                    float[] steps = {0.64f, 0.74f, 0.84f,
-                            0.94f};
-                    float cur = 0.54f;
-                    for (float sx : steps) {
-                        wall.lineTo(w * sx, wy);
-                        wall.lineTo(w * sx, wy - dp(10));
-                        wall.lineTo(w * (sx + 0.05f),
-                                wy - dp(10));
-                        wall.lineTo(w * (sx + 0.05f), wy);
-                        cur = sx + 0.05f;
-                    }
-                    wall.lineTo(w, wy);
-                    wall.lineTo(w, h);
-                    wall.close();
-                    c.drawPath(wall, paint);
-                    paint.setColor(skin.acc);
-                    for (float gx : new float[]{w * 0.60f,
-                            w * 0.76f, w * 0.92f})
-                        c.drawCircle(gx, h - dp(16), dp(2.2f),
-                                paint);
-                    break;
-                }
-                case "halloween": {
-                    moon(c, w * 0.84f, dp(56), dp(34),
-                            0xFFFFDCA4);
-                    // castle silhouette
-                    paint.setColor(0xFC0C0A1C);
-                    Path cas = new Path();
-                    cas.moveTo(w * 0.56f, h);
-                    cas.lineTo(w * 0.56f, h - dp(52));
-                    cas.lineTo(w * 0.62f, h - dp(52));
-                    cas.lineTo(w * 0.62f, h - dp(72));
-                    cas.lineTo(w * 0.68f, h - dp(72));
-                    cas.lineTo(w * 0.68f, h - dp(52));
-                    cas.lineTo(w * 0.76f, h - dp(52));
-                    cas.lineTo(w * 0.76f, h - dp(64));
-                    cas.lineTo(w * 0.82f, h - dp(64));
-                    cas.lineTo(w * 0.82f, h);
-                    cas.close();
-                    c.drawPath(cas, paint);
-                    Path spire1 = new Path();
-                    spire1.moveTo(w * 0.62f, h - dp(72));
-                    spire1.lineTo(w * 0.65f, h - dp(92));
-                    spire1.lineTo(w * 0.68f, h - dp(72));
-                    spire1.close();
-                    c.drawPath(spire1, paint);
-                    Path spire2 = new Path();
-                    spire2.moveTo(w * 0.76f, h - dp(64));
-                    spire2.lineTo(w * 0.79f, h - dp(82));
-                    spire2.lineTo(w * 0.82f, h - dp(64));
-                    spire2.close();
-                    c.drawPath(spire2, paint);
-                    paint.setColor(skin.acc);
-                    for (float[] win : new float[][]{
-                            {0.635f, 58}, {0.78f, 50},
-                            {0.705f, 38}})
-                        c.drawRect(w * win[0], h - dp(win[1]),
-                                w * win[0] + dp(6),
-                                h - dp(win[1]) + dp(9), paint);
-                    // bats
-                    paint.setColor(0xF5080612);
-                    float[][] bats = {{0.62f, 44, 15},
-                            {0.74f, 28, 11}, {0.94f, 104, 12},
-                            {0.58f, 82, 9}};
-                    for (float[] b : bats) {
-                        float cx = w * b[0], cy = dp(b[1]);
-                        float s = dp(b[2]);
-                        Path bat = new Path();
-                        bat.moveTo(cx - s, cy);
-                        bat.lineTo(cx - s * 0.45f,
-                                cy - s * 0.45f);
-                        bat.lineTo(cx - s * 0.18f,
-                                cy - s * 0.1f);
-                        bat.lineTo(cx, cy - s * 0.42f);
-                        bat.lineTo(cx + s * 0.18f,
-                                cy - s * 0.1f);
-                        bat.lineTo(cx + s * 0.45f,
-                                cy - s * 0.45f);
-                        bat.lineTo(cx + s, cy);
-                        bat.lineTo(cx + s * 0.45f,
-                                cy + s * 0.28f);
-                        bat.lineTo(cx, cy + s * 0.05f);
-                        bat.lineTo(cx - s * 0.45f,
-                                cy + s * 0.28f);
-                        bat.close();
-                        c.drawPath(bat, paint);
-                    }
-                    // pumpkins
-                    for (float[] pk : new float[][]{
-                            {0.86f, 19}, {0.95f, 14}}) {
-                        float cx = w * pk[0], s = dp(pk[1]);
-                        paint.setColor(0xFAEE7424);
-                        c.drawOval(new RectF(cx - s,
-                                h - s * 1.5f, cx + s, h),
-                                paint);
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(Math.max(1f,
-                                dp(1.2f)));
-                        paint.setColor(a(0xFFB44A18, 0xC8));
-                        c.drawOval(new RectF(cx - s * 0.55f,
-                                h - s * 1.5f, cx + s * 0.55f,
-                                h), paint);
-                        paint.setStyle(Paint.Style.FILL);
-                        paint.setColor(0xFF1E1008);
-                        Path e1 = new Path();
-                        e1.moveTo(cx - s * 0.42f, h - s * 0.95f);
-                        e1.lineTo(cx - s * 0.1f, h - s * 0.95f);
-                        e1.lineTo(cx - s * 0.26f, h - s * 0.7f);
-                        e1.close();
-                        c.drawPath(e1, paint);
-                        Path e2 = new Path();
-                        e2.moveTo(cx + s * 0.1f, h - s * 0.95f);
-                        e2.lineTo(cx + s * 0.42f, h - s * 0.95f);
-                        e2.lineTo(cx + s * 0.26f, h - s * 0.7f);
-                        e2.close();
-                        c.drawPath(e2, paint);
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(dp(2.2f));
-                        c.drawArc(new RectF(cx - s * 0.48f,
-                                h - s * 0.85f, cx + s * 0.48f,
-                                h - s * 0.2f), 15, 150,
-                                false, paint);
-                        paint.setStyle(Paint.Style.FILL);
-                        paint.setColor(0xFF3C6E3C);
-                        c.drawRect(cx - dp(2), h - s * 1.68f,
-                                cx + dp(2.5f), h - s * 1.42f,
-                                paint);
-                    }
-                    break;
-                }
-                case "duanwu": {
-                    moon(c, w * 0.92f, dp(36), dp(17),
-                            0xFFFFECBE);
-                    lantern(c, w * 0.62f, dp(22), dp(15),
-                            false);
-                    // bamboo leaves
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(dp(2.4f));
-                    paint.setColor(a(skin.acc2, 0xB3));
-                    for (int i = 0; i < 7; i++) {
-                        float x = w * (0.70f + i * 0.04f);
-                        Path leaf = new Path();
-                        leaf.moveTo(x, dp(10));
-                        leaf.quadTo(x + dp(16), dp(26),
-                                x + dp(26), dp(48)
-                                        + (i % 3) * dp(8));
-                        c.drawPath(leaf, paint);
-                    }
-                    paint.setStyle(Paint.Style.FILL);
-                    // dragon boat
-                    float by = h - dp(34);
-                    paint.setColor(0xF57A3A1E);
-                    Path hull = new Path();
-                    hull.moveTo(w * 0.56f, by);
-                    hull.lineTo(w * 0.97f, by);
-                    hull.lineTo(w * 0.92f, by + dp(18));
-                    hull.lineTo(w * 0.62f, by + dp(18));
-                    hull.close();
-                    c.drawPath(hull, paint);
-                    paint.setColor(a(skin.acc, 0xF5));
-                    c.drawRect(w * 0.56f, by - dp(4),
-                            w * 0.97f, by, paint);
-                    // dragon head + drum
-                    paint.setColor(0xF5CE2A24);
-                    c.drawCircle(w * 0.965f, by - dp(14),
-                            dp(10), paint);
-                    star(c, w * 0.965f, by - dp(30), dp(7),
-                            skin.acc);
-                    paint.setColor(0xF5F2D38A);
-                    c.drawCircle(w * 0.76f, by - dp(12),
-                            dp(11), paint);
-                    paint.setColor(0xFF7A3A1E);
-                    c.drawCircle(w * 0.76f, by - dp(12),
-                            dp(4), paint);
-                    // waves
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(dp(2.2f));
-                    for (int rowI = 0; rowI < 2; rowI++) {
-                        paint.setColor(a(skin.acc2,
-                                rowI == 0 ? 0xB3 : 0x66));
-                        Path wave = new Path();
-                        float wy2 = h - dp(12) + rowI * dp(8);
-                        for (int i = 0; i <= 16; i++) {
-                            float x = w * 0.52f
-                                    + i * w * 0.03f;
-                            float y = wy2 + (float) Math.sin(
-                                    i * 1.2 + rowI) * dp(3);
-                            if (i == 0) wave.moveTo(x, y);
-                            else wave.lineTo(x, y);
-                        }
-                        c.drawPath(wave, paint);
-                    }
-                    paint.setStyle(Paint.Style.FILL);
-                    break;
-                }
-                case "children": {
-                    int[] cols = {skin.acc2, skin.acc3,
-                            skin.acc};
-                    float[][] bal = {{0.66f, 52, 20},
-                            {0.80f, 38, 24}, {0.92f, 58, 18}};
-                    for (int i = 0; i < 3; i++) {
-                        float cx = w * bal[i][0];
-                        float cy = dp(bal[i][1]);
-                        float s = dp(bal[i][2]);
-                        paint.setColor(a(cols[i], 0xF2));
-                        c.drawOval(new RectF(cx - s * 0.82f,
-                                cy - s, cx + s * 0.82f,
-                                cy + s), paint);
-                        paint.setColor(0x59FFFFFF);
-                        c.drawOval(new RectF(cx - s * 0.5f,
-                                cy - s * 0.72f, cx - s * 0.08f,
-                                cy - s * 0.2f), paint);
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(Math.max(1f,
-                                dp(1.1f)));
-                        paint.setColor(0x99FFFFFF);
-                        Path str = new Path();
-                        str.moveTo(cx, cy + s);
-                        str.quadTo(cx + dp(8), cy + s + dp(18),
-                                cx - dp(2), h - dp(14));
-                        c.drawPath(str, paint);
-                        paint.setStyle(Paint.Style.FILL);
-                    }
-                    for (int i = 0; i < 14; i++) {
-                        float x = w * 0.54f
-                                + rnd.nextFloat() * w * 0.44f;
-                        float y = dp(14)
-                                + rnd.nextFloat() * (h - dp(28));
-                        star(c, x, y, dp(4)
-                                + rnd.nextFloat() * dp(4),
-                                a(cols[rnd.nextInt(3)], 0xD9));
-                    }
-                    break;
-                }
-                case "mayday": case "summer": {
-                    // sun + rays
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(dp(3));
-                    paint.setColor(a(skin.acc, 0x99));
-                    for (int i = 0; i < 12; i++) {
-                        double ang = i / 12.0 * Math.PI * 2;
-                        c.drawLine(rx + (float) Math.cos(ang)
-                                        * dp(34),
-                                dp(58) + (float) Math.sin(ang)
-                                        * dp(34),
-                                rx + (float) Math.cos(ang)
-                                        * dp(44),
-                                dp(58) + (float) Math.sin(ang)
-                                        * dp(44), paint);
-                    }
-                    paint.setStyle(Paint.Style.FILL);
-                    moon(c, rx, dp(58), dp(27), 0xFFFFE2A0);
-                    // clouds
-                    paint.setColor(0x40FFFFFF);
-                    for (float[] cl : new float[][]{
-                            {0.62f, 108}, {0.94f, 122}}) {
-                        float cx = w * cl[0], cy = dp(cl[1]);
-                        c.drawOval(new RectF(cx - dp(30),
-                                cy - dp(9), cx + dp(30),
-                                cy + dp(9)), paint);
-                        c.drawOval(new RectF(cx - dp(16),
-                                cy - dp(17), cx + dp(16),
-                                cy + dp(7)), paint);
-                    }
-                    // hills
-                    paint.setColor(0xE6123A2E);
-                    Path hill = new Path();
-                    hill.moveTo(w * 0.52f, h);
-                    hill.quadTo(w * 0.72f, h - dp(46),
-                            w * 0.88f, h - dp(20));
-                    hill.quadTo(w * 0.96f, h - dp(8), w, h);
-                    hill.close();
-                    c.drawPath(hill, paint);
-                    break;
-                }
-                default: {
-                    // custom / seasonal: moon, hills, pines
-                    moon(c, rx, dp(56), dp(30), 0xFFFFECBE);
-                    paint.setColor(0xD90A0A1A);
-                    Path ridge = new Path();
-                    ridge.moveTo(w * 0.50f, h);
-                    ridge.lineTo(w * 0.50f, h - dp(30));
-                    ridge.lineTo(w * 0.66f, h - dp(56));
-                    ridge.lineTo(w * 0.80f, h - dp(34));
-                    ridge.lineTo(w, h - dp(48));
-                    ridge.lineTo(w, h);
-                    ridge.close();
-                    c.drawPath(ridge, paint);
-                    paint.setColor(0xF5060612);
-                    for (float px : new float[]{w * 0.60f,
-                            w * 0.94f}) {
-                        float by2 = h - dp(8);
-                        float[][] tiers = {{13, 30},
-                                {10, 48}, {7, 64}};
-                        for (float[] t : tiers) {
-                            Path tri = new Path();
-                            tri.moveTo(px - dp(t[0]),
-                                    by2 - dp(t[1]) + dp(20));
-                            tri.lineTo(px + dp(t[0]),
-                                    by2 - dp(t[1]) + dp(20));
-                            tri.lineTo(px, by2 - dp(t[1]));
-                            tri.close();
-                            c.drawPath(tri, paint);
-                        }
-                    }
-                    for (int i = 0; i < 10; i++) {
-                        float x = w * 0.54f
-                                + rnd.nextFloat() * w * 0.44f;
-                        float y = dp(14)
-                                + rnd.nextFloat() * dp(70);
-                        star(c, x, y, dp(3.5f)
-                                + rnd.nextFloat() * dp(3),
-                                a(skin.acc, 0xD9));
-                    }
-                    break;
-                }
-            }
+            glow(c, dp(104), dp(138), dp(88), skin.acc,
+                    (int) (26 + 34 * bp));
         }
     }
 
