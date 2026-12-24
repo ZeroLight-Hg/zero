@@ -1,0 +1,10 @@
+*.apk
+*.idsig
+*.jar
+*.dex
+*.jks
+*.keystore
+sign*.py
+classes/
+dex/
+__pycache__/
