@@ -226,6 +226,10 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
     private String backendFestTitle = "";
     private String backendFestSub = "";
     private String backendFestTags = "";
+    // v3.43 boss: 节日动画后台开关 (festivalAnim in
+    // update-phone.json, admin checkbox). Default on;
+    // backend off -> static hero/posters, no ticker.
+    private boolean backendFestAnim = true;
     private final Runnable homeNoticeHide =
             () -> hideHomeNotice();
     private int statusBarH = 0;
@@ -3051,7 +3055,8 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                         "homeNoticeUrl", "homeNoticeRepeat",
                         "homeNoticeColor", "homeNoticeIcon",
                         "festivalTheme", "festivalTitle",
-                        "festivalSub", "festivalTags"};
+                        "festivalSub", "festivalTags",
+                        "festivalAnim"};
                 boolean first = true;
                 for (String k : keys) {
                     Object v = m.get(k);
@@ -3200,6 +3205,8 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     "festivalSub", "");
             backendFestTags = noticeStr(m,
                     "festivalTags", "");
+            backendFestAnim = !"false".equalsIgnoreCase(
+                    noticeStr(m, "festivalAnim", "true"));
         } catch (Throwable ignored) {}
     }
 
@@ -3209,7 +3216,8 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         if (m.get("festivalTheme") == null
                 && m.get("festivalTitle") == null
                 && m.get("festivalSub") == null
-                && m.get("festivalTags") == null)
+                && m.get("festivalTags") == null
+                && m.get("festivalAnim") == null)
             return false;
         loadFestivalCfg();
         String theme = noticeStr(m, "festivalTheme",
@@ -3217,15 +3225,19 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         String title = noticeStr(m, "festivalTitle", "");
         String sub = noticeStr(m, "festivalSub", "");
         String tags = noticeStr(m, "festivalTags", "");
+        boolean anim = !"false".equalsIgnoreCase(
+                noticeStr(m, "festivalAnim", "true"));
         if (theme.equals(backendFestTheme)
                 && title.equals(backendFestTitle)
                 && sub.equals(backendFestSub)
-                && tags.equals(backendFestTags))
+                && tags.equals(backendFestTags)
+                && anim == backendFestAnim)
             return false;
         backendFestTheme = theme;
         backendFestTitle = title;
         backendFestSub = sub;
         backendFestTags = tags;
+        backendFestAnim = anim;
         try {
             String raw = "{\"festivalTheme\":\""
                     + jsonEscFest(theme)
@@ -3234,7 +3246,9 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     + "\",\"festivalSub\":\""
                     + jsonEscFest(sub)
                     + "\",\"festivalTags\":\""
-                    + jsonEscFest(tags) + "\"}";
+                    + jsonEscFest(tags)
+                    + "\",\"festivalAnim\":"
+                    + anim + "}";
             getSharedPreferences("phone", MODE_PRIVATE)
                     .edit().putString("festival_cfg", raw)
                     .apply();
@@ -14599,32 +14613,617 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         return hero;
     }
 
-    /** Static hero scene canvas. Deterministic per theme
-     *  (seeded), drawn once; glass setting scales the
-     *  panel alpha with a readability floor. */
+    /** v3.43 boss: 节日专题动画版 (按 festival-animated-v2
+     *  效果图). Static scene cached to a bitmap once;
+     *  each frame only draws the animated overlay
+     *  (aurora, twinkle stars, shooting star, snow /
+     *  petals / embers, string-light chase, xmas tree
+     *  spiral chase + star flare, title gold shimmer,
+     *  countdown glow). Ticker runs only while attached,
+     *  window-visible and actually on screen (local
+     *  visible rect), ~30fps; off-screen it just
+     *  re-checks 2.5x/s, detached it stops entirely.
+     *  Only the current page animates: no lag / heat. */
     private class FestHeroView extends View {
         private final GuangFest fest;
         private final FestSkin skin;
         private final Paint paint = new Paint(
                 Paint.ANTI_ALIAS_FLAG);
+        private android.graphics.Bitmap staticBmp;
+        private boolean ticking = false;
+        private final float[][] flakes = new float[72][5];
+        private final float[][] sparks = new float[42][4];
+        private final Runnable tick = new Runnable() {
+            @Override public void run() {
+                if (!ticking) return;
+                android.graphics.Rect vr =
+                        new android.graphics.Rect();
+                boolean vis = backendFestAnim && isShown()
+                        && getWindowVisibility()
+                                == View.VISIBLE
+                        && getLocalVisibleRect(vr)
+                        && vr.width() > dp(40)
+                        && vr.height() > dp(40);
+                if (vis) {
+                    invalidate();
+                    postDelayed(this, 33);
+                } else {
+                    postDelayed(this, 400);
+                }
+            }
+        };
         FestHeroView(GuangFest fest, FestSkin skin) {
             super(PhoneActivity.this);
             this.fest = fest; this.skin = skin;
-            // v3.00: static scene, software layer so
-            // clipPath/gradients cannot be dropped by
-            // the hardware canvas on the real device.
             setWillNotDraw(false);
             setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            java.util.Random r = new java.util.Random(
+                    festThemeId(fest).hashCode() * 131L + 17);
+            for (int i = 0; i < flakes.length; i++) {
+                flakes[i][0] = r.nextFloat();
+                flakes[i][1] = r.nextFloat();
+                flakes[i][2] = 0.35f + r.nextFloat() * 0.65f;
+                flakes[i][3] = r.nextFloat() * 6.283f;
+                flakes[i][4] = r.nextFloat();
+            }
+            for (int i = 0; i < sparks.length; i++) {
+                sparks[i][0] = r.nextFloat();
+                sparks[i][1] = r.nextFloat() * 0.85f;
+                sparks[i][2] = 0.7f + r.nextFloat() * 1.4f;
+                sparks[i][3] = r.nextFloat() * 6.283f;
+            }
+        }
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            if (!ticking) {
+                ticking = true;
+                post(tick);
+            }
+        }
+        @Override protected void onDetachedFromWindow() {
+            ticking = false;
+            removeCallbacks(tick);
+            super.onDetachedFromWindow();
         }
         @Override protected void onSizeChanged(int w,
                 int h, int ow, int oh) {
             super.onSizeChanged(w, h, ow, oh);
+            if (staticBmp != null) {
+                staticBmp.recycle();
+                staticBmp = null;
+            }
             if (w > 0 && h > 0) invalidate();
+        }
+        @Override protected void onDraw(Canvas c) {
+            int w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            if (staticBmp == null
+                    || staticBmp.getWidth() != w
+                    || staticBmp.getHeight() != h) {
+                if (staticBmp != null) staticBmp.recycle();
+                staticBmp = android.graphics.Bitmap
+                        .createBitmap(w, h,
+                                android.graphics.Bitmap
+                                        .Config.ARGB_8888);
+                drawStatic(new Canvas(staticBmp));
+            }
+            paint.reset();
+            paint.setAntiAlias(true);
+            c.drawBitmap(staticBmp, 0, 0, paint);
+            drawAnim(c, w, h,
+                    android.os.SystemClock.uptimeMillis()
+                            / 1000.0);
+        }
+        private void drawAnim(Canvas c, int w, int h,
+                              double t) {
+            if (!backendFestAnim) return;
+            float r = dp(22);
+            String id = festThemeId(fest);
+            c.save();
+            Path clip = new Path();
+            clip.addRoundRect(new RectF(0, 0, w, h), r, r,
+                    Path.Direction.CW);
+            c.clipPath(clip);
+            // aurora ribbons (3 sine bands, soft alpha)
+            int[] aur = {0xFF34E6BE, 0xFF785AFF,
+                    0xFFFF5AA0};
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            for (int k = 0; k < 3; k++) {
+                Path band = new Path();
+                float baseY = dp(26 + k * 22);
+                float amp = dp(13 - k * 2);
+                for (int i = 0; i <= 24; i++) {
+                    float x = w * i / 24f;
+                    float y = baseY + (float) Math.sin(
+                            x / dp(58) + k * 2.1 + t * 0.9)
+                            * amp + (float) Math.sin(
+                            x / dp(23) - t * 0.6 + k)
+                            * dp(3);
+                    if (i == 0) band.moveTo(x, y);
+                    else band.lineTo(x, y);
+                }
+                for (int pass = 0; pass < 3; pass++) {
+                    paint.setStrokeWidth(dp(17 - pass * 6));
+                    paint.setColor(a(aur[k],
+                            14 + pass * 13));
+                    c.drawPath(band, paint);
+                }
+            }
+            // twinkle stars + sparkle crosses
+            paint.setStyle(Paint.Style.FILL);
+            for (float[] sp : sparks) {
+                float x = sp[0] * w, y = sp[1] * h;
+                double tw = 0.5 + 0.5 * Math.sin(
+                        t * sp[2] * 2.2 + sp[3]);
+                int al = (int) (50 + 165 * tw);
+                float rad = dp(0.9f + (float) tw * 1.1f);
+                paint.setColor(a(0xFFFFFAE6, al));
+                c.drawCircle(x, y, rad, paint);
+                if (sp[2] > 1.55f) {
+                    float L = rad * 4.2f;
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(
+                            Math.max(1f, dp(0.8f)));
+                    paint.setColor(a(0xFFFFF0C8, al / 2));
+                    c.drawLine(x - L, y, x + L, y, paint);
+                    c.drawLine(x, y - L, x, y + L, paint);
+                    paint.setStyle(Paint.Style.FILL);
+                }
+            }
+            // shooting star, once per 6s loop
+            double st = (t % 6.0) / 6.0;
+            if (st > 0.10 && st < 0.32) {
+                double pr = (st - 0.10) / 0.22;
+                float hx = (float) (w * 0.14
+                        + pr * w * 0.52);
+                float hy = (float) (dp(16)
+                        + pr * dp(52));
+                for (int i = 0; i < 20; i++) {
+                    float q = i / 20f;
+                    float x = hx - q * dp(58);
+                    float y = hy - q * dp(20);
+                    float rad = dp(2.1f) * (1 - q) + 0.5f;
+                    paint.setColor(a(0xFFFFF6DC,
+                            (int) (225 * (1 - q))));
+                    c.drawCircle(x, y, rad, paint);
+                }
+            }
+            // string-light chase across the top swag
+            int[] cols = {skin.acc, skin.acc2, skin.acc3,
+                    0xFFFFF0C8, 0xFFFF82C8};
+            for (int i = 0; i <= 20; i++) {
+                float x = w * 0.06f + i * w * 0.044f;
+                float y = dp(13) + (float) Math.sin(
+                        i / 20.0 * Math.PI) * dp(9);
+                double pulse = 0.5 + 0.5 * Math.sin(
+                        t * 5.0 - i * 1.05);
+                int col = cols[i % cols.length];
+                paint.setColor(a(col,
+                        (int) (40 + 70 * pulse)));
+                c.drawCircle(x, y,
+                        dp(5.5f + (float) pulse * 2.5f),
+                        paint);
+                paint.setColor(a(col,
+                        (int) (150 + 105 * pulse)));
+                c.drawCircle(x, y,
+                        dp(2.2f + (float) pulse * 1.3f),
+                        paint);
+                paint.setColor(a(0xFFFFFFFF,
+                        (int) (120 + 100 * pulse)));
+                c.drawCircle(x - dp(0.7f), y - dp(0.7f),
+                        dp(0.8f), paint);
+            }
+            // falling snow (xmas/winter) / petals /
+            // rising embers, 3 parallax layers
+            boolean snow = "xmas".equals(id)
+                    || "winter".equals(id);
+            boolean rise = "guoqing".equals(id)
+                    || "halloween".equals(id)
+                    || "autumn".equals(id)
+                    || "midautumn".equals(id)
+                    || "duanwu".equals(id)
+                    || "custom".equals(id);
+            for (float[] f : flakes) {
+                float layer = f[2];
+                double speed = (snow ? 0.045 : 0.03)
+                        * (0.5 + layer);
+                double prog = rise
+                        ? 1 - ((f[1] + t * speed) % 1.08)
+                        : (f[1] + t * speed) % 1.08;
+                float y = (float) (prog * (h + dp(16)))
+                        - dp(8);
+                float x = f[0] * w + (float) Math.sin(
+                        t * (0.9 + layer) + f[3])
+                        * dp(4 + layer * 7);
+                float rad = dp(0.9f + layer * 1.9f);
+                int al = (int) (90 + 140 * layer);
+                int col = snow ? 0xFFFFFFFF
+                        : (f[4] < 0.4f ? skin.acc
+                                : f[4] < 0.75f ? skin.acc3
+                                        : skin.acc2);
+                paint.setColor(a(col, al));
+                if (snow) {
+                    c.drawCircle(x, y, rad, paint);
+                    if (layer > 0.88f) {
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(
+                                Math.max(1f, dp(0.8f)));
+                        paint.setColor(a(col, al / 2));
+                        float L = rad * 2;
+                        c.drawLine(x - L, y, x + L, y,
+                                paint);
+                        c.drawLine(x, y - L, x, y + L,
+                                paint);
+                        paint.setStyle(Paint.Style.FILL);
+                    }
+                } else if (rise) {
+                    paint.setColor(a(col, al / 3));
+                    c.drawCircle(x, y, rad * 2.4f, paint);
+                    paint.setColor(a(col, al));
+                    c.drawCircle(x, y, rad * 0.8f, paint);
+                } else {
+                    c.save();
+                    c.translate(x, y);
+                    c.rotate((float) (t * 40 + f[3] * 57));
+                    c.drawOval(new RectF(-rad * 1.5f,
+                            -rad * 0.7f, rad * 1.5f,
+                            rad * 0.7f), paint);
+                    c.restore();
+                }
+            }
+            // xmas tree spiral chase + star flare
+            if ("xmas".equals(id)) {
+                float rx = w * 0.80f;
+                float base = h - dp(14);
+                float top = base - dp(126);
+                for (int i = 0; i < 38; i++) {
+                    double frac = i / 37.0;
+                    double ang = frac * Math.PI * 5.2;
+                    float rad = dp(9) + (float) frac * dp(40);
+                    float x = rx + (float) Math.cos(ang)
+                            * rad;
+                    float y = top + dp(14)
+                            + (float) frac * dp(104);
+                    double pulse = 0.5 + 0.5 * Math.sin(
+                            t * 4.2 - i * 0.85);
+                    int col = cols[i % cols.length];
+                    paint.setColor(a(col,
+                            (int) (45 + 80 * pulse)));
+                    c.drawCircle(x, y,
+                            dp(5 + (float) pulse * 3), paint);
+                    paint.setColor(a(col,
+                            (int) (160 + 95 * pulse)));
+                    c.drawCircle(x, y,
+                            dp(2 + (float) pulse * 1.4f),
+                            paint);
+                }
+                float sx = rx, sy = base - dp(134);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                for (int k = 0; k < 2; k++) {
+                    double ang = t * 0.7 + k * Math.PI / 2;
+                    float L = dp(26)
+                            + (float) Math.sin(t * 3.2)
+                                    * dp(4);
+                    paint.setStrokeWidth(dp(2.6f));
+                    paint.setColor(a(0xFFFFDC8C, 70));
+                    c.drawLine(
+                            sx - (float) Math.cos(ang) * L,
+                            sy - (float) Math.sin(ang) * L,
+                            sx + (float) Math.cos(ang) * L,
+                            sy + (float) Math.sin(ang) * L,
+                            paint);
+                    paint.setStrokeWidth(dp(1.2f));
+                    paint.setColor(a(0xFFFFE9B8, 150));
+                    c.drawLine(
+                            sx - (float) Math.cos(ang) * L,
+                            sy - (float) Math.sin(ang) * L,
+                            sx + (float) Math.cos(ang) * L,
+                            sy + (float) Math.sin(ang) * L,
+                            paint);
+                }
+                paint.setStyle(Paint.Style.FILL);
+                double sp2 = 0.5 + 0.5 * Math.sin(t * 3.2);
+                paint.setColor(a(0xFFFFD66E,
+                        (int) (60 + 70 * sp2)));
+                c.drawCircle(sx, sy, dp(15), paint);
+                star(c, sx, sy,
+                        dp(10) + (float) sp2 * dp(1.6f),
+                        0xFFFFD66E);
+            }
+            drawAnimTheme(c, w, h, t, id, cols);
+            // title gold shimmer sweep (under the text
+            // views, a soft light band over title area)
+            double sweep = (t * 0.16) % 1.5 - 0.25;
+            float sx2 = (float) (sweep * w * 0.72f);
+            Path shim = new Path();
+            shim.moveTo(sx2, dp(30));
+            shim.lineTo(sx2 + dp(44), dp(30));
+            shim.lineTo(sx2 + dp(14), dp(104));
+            shim.lineTo(sx2 - dp(30), dp(104));
+            shim.close();
+            paint.setShader(new LinearGradient(
+                    sx2 - dp(30), 0, sx2 + dp(44), 0,
+                    new int[]{0x00000000,
+                            a(skin.acc, 0x30), 0x00000000},
+                    null, Shader.TileMode.CLAMP));
+            c.drawPath(shim, paint);
+            paint.setShader(null);
+            // countdown chip breathing glow
+            double bp = 0.5 + 0.5 * Math.sin(t * 2.6);
+            paint.setShader(new android.graphics
+                    .RadialGradient(dp(104), dp(138),
+                            dp(88), new int[]{
+                                    a(skin.acc,
+                                            (int) (26 + 34 * bp)),
+                                    0x00000000}, null,
+                            Shader.TileMode.CLAMP));
+            c.drawCircle(dp(104), dp(138), dp(88), paint);
+            paint.setShader(null);
+            c.restore();
         }
         private int a(int color, int alpha) {
             return withAlpha(color, alpha);
         }
-        @Override protected void onDraw(Canvas c) {
+        /** v3.43 boss: 每个节日动画都做, 同一标准.
+         *  Per-theme animated accents over the static
+         *  scene; bounded counts, same ticker. */
+        private void drawAnimTheme(Canvas c, int w, int h,
+                                   double t, String id,
+                                   int[] cols) {
+            float rx = w * 0.80f;
+            switch (id) {
+                case "spring": case "guoqing": {
+                    // fireworks: expanding burst cycles
+                    float[][] ctr = {{0.66f, 52}, {0.90f, 40},
+                            {0.79f, 88}};
+                    for (int b = 0; b < 3; b++) {
+                        double cyc = (t * 0.42 + b * 0.37)
+                                % 1.0;
+                        float cx = w * ctr[b][0];
+                        float cy = dp(ctr[b][1]);
+                        float rad = dp(8)
+                                + (float) cyc * dp(34);
+                        int al = (int) (230 * (1 - cyc));
+                        int col = cols[b % cols.length];
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(
+                                Math.max(1f, dp(1.3f)));
+                        for (int i = 0; i < 16; i++) {
+                            double ang = i / 16.0
+                                    * Math.PI * 2 + b;
+                            float x2 = cx + (float)
+                                    Math.cos(ang) * rad;
+                            float y2 = cy + (float)
+                                    Math.sin(ang) * rad
+                                    + (float) (cyc * cyc)
+                                            * dp(9);
+                            paint.setColor(a(col, al / 2));
+                            c.drawLine(cx + (float)
+                                            Math.cos(ang)
+                                            * rad * 0.55f,
+                                    cy + (float) Math.sin(ang)
+                                            * rad * 0.55f,
+                                    x2, y2, paint);
+                            paint.setStyle(
+                                    Paint.Style.FILL);
+                            paint.setColor(a(col, al));
+                            c.drawCircle(x2, y2,
+                                    dp(1.8f), paint);
+                            paint.setStyle(
+                                    Paint.Style.STROKE);
+                        }
+                        paint.setStyle(Paint.Style.FILL);
+                    }
+                    // lantern sway glow
+                    for (float lx : new float[]{w * 0.64f,
+                            w * 0.91f}) {
+                        double sw = Math.sin(t * 1.6
+                                + lx) * dp(3);
+                        double pu = 0.5 + 0.5 * Math.sin(
+                                t * 2.8 + lx);
+                        paint.setColor(a(0xFFFF9A3C,
+                                (int) (36 + 44 * pu)));
+                        c.drawCircle(lx + (float) sw,
+                                dp(52), dp(30), paint);
+                    }
+                    break;
+                }
+                case "valentine": case "qixi": {
+                    // hearts floating up with sway
+                    for (int i = 0; i < 16; i++) {
+                        double prog = (i / 16.0
+                                + t * 0.055) % 1.0;
+                        float x = w * (0.54f
+                                + (i * 37 % 44) / 100f)
+                                + (float) Math.sin(
+                                        t * 1.4 + i * 1.7)
+                                        * dp(7);
+                        float y = (float) ((1 - prog)
+                                * (h + dp(20))) - dp(8);
+                        float sz = dp(4 + (i % 4) * 2.2f);
+                        int al = (int) (200
+                                * Math.sin(prog * Math.PI));
+                        heart(c, x, y, sz, a(
+                                cols[i % cols.length],
+                                Math.max(0, al)));
+                    }
+                    double pu = 0.5 + 0.5 * Math.sin(t * 2.2);
+                    paint.setColor(a(skin.acc2,
+                            (int) (30 + 40 * pu)));
+                    c.drawCircle(rx, h * 0.50f,
+                            dp(56) + (float) pu * dp(7),
+                            paint);
+                    break;
+                }
+                case "midautumn": case "custom":
+                case "winter": case "springseason":
+                case "autumn": {
+                    // moon halo breathing rings
+                    float mx = "midautumn".equals(id)
+                            ? rx : rx;
+                    float my = "midautumn".equals(id)
+                            ? dp(58) : dp(56);
+                    for (int k = 0; k < 3; k++) {
+                        double cyc = (t * 0.3 + k / 3.0)
+                                % 1.0;
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(
+                                Math.max(1f, dp(1.4f)));
+                        paint.setColor(a(skin.acc,
+                                (int) (120 * (1 - cyc))));
+                        c.drawCircle(mx, my, dp(38)
+                                + (float) cyc * dp(30),
+                                paint);
+                    }
+                    paint.setStyle(Paint.Style.FILL);
+                    double pu = 0.5 + 0.5 * Math.sin(t * 2.0);
+                    paint.setColor(a(0xFFFFECBE,
+                            (int) (34 + 40 * pu)));
+                    c.drawCircle(mx, my, dp(48), paint);
+                    break;
+                }
+                case "halloween": {
+                    // bats crossing with flapping wings
+                    paint.setColor(0xE6080612);
+                    for (int b = 0; b < 4; b++) {
+                        double prog = (t * 0.07
+                                + b * 0.27) % 1.15;
+                        float cx = (float) (prog * w * 1.1)
+                                - w * 0.05f;
+                        float cy = dp(34 + b * 22)
+                                + (float) Math.sin(
+                                        t * 2.1 + b * 2)
+                                        * dp(6);
+                        float sz = dp(11 + b * 2);
+                        float flap = (float) Math.sin(
+                                t * 14 + b * 2.4) * sz * 0.4f;
+                        Path bat = new Path();
+                        bat.moveTo(cx - sz, cy + flap);
+                        bat.lineTo(cx - sz * 0.45f,
+                                cy - sz * 0.4f);
+                        bat.lineTo(cx, cy - sz * 0.15f);
+                        bat.lineTo(cx + sz * 0.45f,
+                                cy - sz * 0.4f);
+                        bat.lineTo(cx + sz, cy + flap);
+                        bat.lineTo(cx + sz * 0.4f,
+                                cy + sz * 0.3f);
+                        bat.lineTo(cx, cy + sz * 0.05f);
+                        bat.lineTo(cx - sz * 0.4f,
+                                cy + sz * 0.3f);
+                        bat.close();
+                        c.drawPath(bat, paint);
+                    }
+                    // pumpkin flicker
+                    double fl = 0.5 + 0.5 * Math.sin(
+                            t * 9) * Math.sin(t * 3.7);
+                    paint.setColor(a(0xFFFF9638,
+                            (int) (36 + 60 * fl)));
+                    c.drawCircle(w * 0.90f, h - dp(26),
+                            dp(34), paint);
+                    break;
+                }
+                case "duanwu": {
+                    // moving waves + drum glow pulse
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(dp(2.2f));
+                    for (int rowI = 0; rowI < 3; rowI++) {
+                        paint.setColor(a(skin.acc2,
+                                0x99 - rowI * 0x22));
+                        Path wave = new Path();
+                        float wy = h - dp(16)
+                                + rowI * dp(7);
+                        for (int i = 0; i <= 20; i++) {
+                            float x = w * 0.50f
+                                    + i * w * 0.026f;
+                            float y = wy + (float) Math.sin(
+                                    i * 1.1 - t * 3.2
+                                            + rowI * 1.3)
+                                    * dp(3);
+                            if (i == 0) wave.moveTo(x, y);
+                            else wave.lineTo(x, y);
+                        }
+                        c.drawPath(wave, paint);
+                    }
+                    paint.setStyle(Paint.Style.FILL);
+                    double pu = 0.5 + 0.5 * Math.sin(t * 3.4);
+                    paint.setColor(a(skin.acc,
+                            (int) (40 + 55 * pu)));
+                    c.drawCircle(w * 0.76f, h - dp(46),
+                            dp(20) + (float) pu * dp(5),
+                            paint);
+                    break;
+                }
+                case "children": {
+                    // balloons bobbing on strings
+                    float[][] bal = {{0.66f, 52},
+                            {0.80f, 38}, {0.92f, 58}};
+                    for (int i = 0; i < 3; i++) {
+                        float cx = w * bal[i][0]
+                                + (float) Math.sin(
+                                        t * 1.2 + i * 2.1)
+                                        * dp(4);
+                        float cy = dp(bal[i][1])
+                                + (float) Math.sin(
+                                        t * 1.7 + i * 1.4)
+                                        * dp(5);
+                        paint.setColor(a(cols[i
+                                % cols.length], 0x55));
+                        c.drawCircle(cx, cy, dp(30), paint);
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(
+                                Math.max(1f, dp(1.1f)));
+                        paint.setColor(a(0xFFFFFFFF, 0x99));
+                        Path str = new Path();
+                        str.moveTo(cx, cy + dp(22));
+                        str.quadTo(cx + (float) Math.sin(
+                                        t * 2 + i) * dp(8),
+                                cy + dp(48), cx - dp(2),
+                                h - dp(14));
+                        c.drawPath(str, paint);
+                        paint.setStyle(Paint.Style.FILL);
+                    }
+                    break;
+                }
+                case "mayday": case "summer": {
+                    // rotating sun rays
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeCap(Paint.Cap.ROUND);
+                    for (int i = 0; i < 12; i++) {
+                        double ang = i / 12.0 * Math.PI * 2
+                                + t * 0.35;
+                        double pu = 0.5 + 0.5 * Math.sin(
+                                t * 2.6 + i * 1.1);
+                        paint.setStrokeWidth(dp(3));
+                        paint.setColor(a(skin.acc,
+                                (int) (90 + 110 * pu)));
+                        c.drawLine(rx + (float) Math.cos(ang)
+                                        * dp(34),
+                                dp(58) + (float) Math.sin(ang)
+                                        * dp(34),
+                                rx + (float) Math.cos(ang)
+                                        * (dp(44)
+                                                + (float) pu
+                                                        * dp(6)),
+                                dp(58) + (float) Math.sin(ang)
+                                        * (dp(44)
+                                                + (float) pu
+                                                        * dp(6)),
+                                paint);
+                    }
+                    paint.setStyle(Paint.Style.FILL);
+                    double pu2 = 0.5 + 0.5
+                            * Math.sin(t * 2.4);
+                    paint.setColor(a(0xFFFFE2A0,
+                            (int) (36 + 42 * pu2)));
+                    c.drawCircle(rx, dp(58), dp(42), paint);
+                    break;
+                }
+                default: break; // xmas: tree spiral above
+            }
+        }
+        private void drawStatic(Canvas c) {
             int w = getWidth(), h = getHeight();
             if (w <= 0 || h <= 0) return;
             float r = dp(22);
@@ -15427,6 +16026,97 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         }
     }
 
+    /** v3.43: poster glass sheen sweep + breathing
+     *  gold hairline (festival-animated-v2 mockup).
+     *  Same ticker discipline as FestHeroView: only
+     *  while attached + on screen, ~30fps, off-screen
+     *  cards just re-check; phase from title hash so
+     *  cards do not sweep in lockstep. */
+    private class FestSheenView extends View {
+        private final int acc;
+        private final double phase;
+        private final Paint paint = new Paint(
+                Paint.ANTI_ALIAS_FLAG);
+        private boolean ticking = false;
+        private final Runnable tick = new Runnable() {
+            @Override public void run() {
+                if (!ticking) return;
+                android.graphics.Rect vr =
+                        new android.graphics.Rect();
+                boolean vis = backendFestAnim && isShown()
+                        && getWindowVisibility()
+                                == View.VISIBLE
+                        && getLocalVisibleRect(vr)
+                        && vr.width() > dp(30)
+                        && vr.height() > dp(30);
+                if (vis) {
+                    invalidate();
+                    postDelayed(this, 33);
+                } else {
+                    postDelayed(this, 400);
+                }
+            }
+        };
+        FestSheenView(int acc, double phase) {
+            super(PhoneActivity.this);
+            this.acc = acc;
+            this.phase = phase;
+            setWillNotDraw(false);
+        }
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            if (!ticking) {
+                ticking = true;
+                post(tick);
+            }
+        }
+        @Override protected void onDetachedFromWindow() {
+            ticking = false;
+            removeCallbacks(tick);
+            super.onDetachedFromWindow();
+        }
+        @Override protected void onDraw(Canvas c) {
+            int w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            if (!backendFestAnim) return;
+            double t = android.os.SystemClock
+                    .uptimeMillis() / 1000.0 + phase;
+            float r = dp(16);
+            c.save();
+            Path clip = new Path();
+            clip.addRoundRect(new RectF(0, 0, w, h), r, r,
+                    Path.Direction.CW);
+            c.clipPath(clip);
+            double sweep = (t * 0.13) % 1.7 - 0.35;
+            float sx = (float) (sweep * w);
+            Path band = new Path();
+            band.moveTo(sx, 0);
+            band.lineTo(sx + dp(30), 0);
+            band.lineTo(sx + dp(4), h);
+            band.lineTo(sx - dp(26), h);
+            band.close();
+            paint.reset();
+            paint.setAntiAlias(true);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShader(new LinearGradient(
+                    sx - dp(26), 0, sx + dp(30), 0,
+                    new int[]{0x00000000, 0x2EFFFFFF,
+                            0x00000000},
+                    null, Shader.TileMode.CLAMP));
+            c.drawPath(band, paint);
+            paint.setShader(null);
+            c.restore();
+            double bp = 0.5 + 0.5 * Math.sin(t * 2.4);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f, dp(1.1f)));
+            paint.setColor(withAlpha(acc,
+                    (int) (0x55 + 0x77 * bp)));
+            c.drawRoundRect(new RectF(dp(1), dp(1),
+                    w - dp(1), h - dp(1)), r, r, paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+    }
+
     private void fillGuangFest(LinearLayout body,
                                GuangFest fest) {
         List<Cms.Vod> src = guangSeedMoods[3] == null
@@ -15567,6 +16257,12 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         hair.setBackground(roundStroke(0x00000000, 16,
                 withAlpha(skin.acc, 0x66)));
         fr.addView(hair, new FrameLayout.LayoutParams(-1, -1));
+        if (large) {
+            double ph = Math.abs(trim(v.name).hashCode()
+                    % 100) / 22.0;
+            fr.addView(new FestSheenView(skin.acc, ph),
+                    new FrameLayout.LayoutParams(-1, -1));
+        }
         String sc = guangScoreBadge(v);
         if (!sc.isEmpty()) {
             View b = sc.startsWith("TMDB")
