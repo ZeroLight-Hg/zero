@@ -230,6 +230,12 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
     // update-phone.json, admin checkbox). Default on;
     // backend off -> static hero/posters, no ticker.
     private boolean backendFestAnim = true;
+    // v3.44 boss: 后台更换节日没变化. Manifest was
+    // only fetched on home entry (60s throttle, gated
+    // on config/home ready), so changing the festival
+    // in admin while sitting on 逛逛 never applied.
+    private long festCfgFetchAt = 0;
+    private boolean festCfgPollScheduled = false;
     private final Runnable homeNoticeHide =
             () -> hideHomeNotice();
     private int statusBarH = 0;
@@ -2035,6 +2041,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             syncPagerChrome();
             startPosterDynamic(pagerCurrentPage);
         }
+        if (tab == 1) refreshFestivalCfg();
         if (configReady && tab == 4) loadRecords();
         if (configReady && tab == 2) renderSheetPage();
         if (configReady && tab == 3) refreshMy();
@@ -2364,7 +2371,8 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             startPosterDynamic(pagerCurrentPage);
             refreshHomeNotice(); }
         if (idx != 1) pendingFestScroll = false;
-        if (idx == 1) renderDiscover();
+        if (idx == 1) { refreshFestivalCfg();
+            renderDiscover(); }
         if (idx == 2) renderSheetPage();
         if (idx == 5) renderSearchHome();
         if (idx == 3) refreshMy();
@@ -3254,6 +3262,43 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     .apply();
         } catch (Throwable ignored) {}
         return true;
+    }
+
+    /** v3.44: pull backend festival fields directly
+     *  (tiny manifest, cache-busted), throttled 15s,
+     *  called on entering 逛逛 / foreground / poll
+     *  while 逛逛 is open. Never touches interface
+     *  loading. Applies + rerenders on change. */
+    private void refreshFestivalCfg() {
+        long now = System.currentTimeMillis();
+        if (now - festCfgFetchAt < 15_000) return;
+        festCfgFetchAt = now;
+        new Thread(() -> {
+            Fetcher.Result r = Fetcher.getResultFast(
+                    "https://zero-tv-aco.pages.dev/"
+                            + "update-phone.json?t=" + now);
+            if (r == null || !r.ok()) return;
+            try {
+                java.util.Map<?, ?> m = (java.util.Map<?, ?>)
+                        Json.parse(r.text.trim());
+                if (applyFestivalCfg(m)) main.post(() -> {
+                    guangFestAttemptAt = 0;
+                    if (tab == 1 && rankTab == 6)
+                        renderDiscover();
+                });
+            } catch (Throwable ignored) {}
+        }, "zero-fest-cfg").start();
+        // keep polling while 逛逛 stays open so an
+        // admin change lands within ~20s, no restart
+        if (tab == 1 && rankTab == 6
+                && !festCfgPollScheduled) {
+            festCfgPollScheduled = true;
+            main.postDelayed(() -> {
+                festCfgPollScheduled = false;
+                if (tab == 1 && rankTab == 6)
+                    refreshFestivalCfg();
+            }, 20_000);
+        }
     }
 
     private String jsonEscFest(String v) {
@@ -12118,6 +12163,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             }
         });
         if (rankTab == 6) {
+            refreshFestivalCfg();
             renderGuang();
             return;
         }
@@ -14517,9 +14563,24 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         hero.addView(new FestHeroView(fest, skin),
                 new FrameLayout.LayoutParams(-1, -1));
         LinearLayout content = col();
-        content.setPadding(dp(18), dp(15), dp(10), dp(14));
+        content.setPadding(dp(20), dp(13), dp(8), dp(13));
+        // v3.44 boss: 缺东西 vs 效果图 -- ZERO eyebrow
+        // was missing entirely.
+        LinearLayout eyeRow = row();
+        eyeRow.setGravity(Gravity.CENTER_VERTICAL);
+        View eyeDot = new View(this);
+        eyeDot.setBackground(round(0xFFFF6A3D, 999));
+        eyeRow.addView(eyeDot, lp(dp(13), dp(13)));
+        TextView eye = text("ZERO · 节日专题", 11.5f,
+                skin.acc, true);
+        try { eye.setLetterSpacing(0.14f); }
+        catch (Throwable ignored) {}
+        LinearLayout.LayoutParams eyeLp = lp(-2, -2);
+        eyeLp.leftMargin = dp(7);
+        eyeRow.addView(eye, eyeLp);
+        content.addView(eyeRow);
         LinearLayout titleRow = row();
-        titleRow.addView(icon(IconView.FEST, skin.acc, 21));
+        titleRow.setPadding(0, dp(5), 0, 0);
         TextView title = text(fest.title,
                 fest.title.length() <= 4 ? 30
                         : fest.title.length() <= 6 ? 26 : 22,
@@ -14528,12 +14589,10 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                 Typeface.BOLD));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams tlp = lp(-2, -2);
-        tlp.leftMargin = dp(9);
-        titleRow.addView(title, tlp);
+        titleRow.addView(title, lp(-2, -2));
         content.addView(titleRow);
         LinearLayout ruleRow = row();
-        ruleRow.setPadding(dp(30), dp(7), 0, 0);
+        ruleRow.setPadding(dp(2), dp(6), 0, 0);
         View rule = new View(this);
         rule.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
@@ -14550,7 +14609,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                 false);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
-        sub.setPadding(dp(30), dp(7), 0, 0);
+        sub.setPadding(dp(2), dp(7), 0, 0);
         content.addView(sub);
         // countdown chip (real days, see festCountdown)
         LinearLayout chip = row();
@@ -14570,14 +14629,15 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         ctlp.leftMargin = dp(6);
         chip.addView(ct, ctlp);
         LinearLayout chipWrap = row();
-        chipWrap.setPadding(dp(30), dp(11), 0, 0);
+        chipWrap.setGravity(Gravity.CENTER_VERTICAL);
+        chipWrap.setPadding(0, dp(11), 0, 0);
         chipWrap.addView(chip);
         chip.post(() -> popIn(chip, 0.88f));
-        content.addView(chipWrap);
-        // mood tags
+        // mood tags share the countdown row (效果图)
         LinearLayout tags = row();
-        tags.setPadding(dp(30), dp(10), 0, 0);
-        for (int i = 0; i < skin.mood.length; i++) {
+        tags.setGravity(Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < Math.min(3,
+                skin.mood.length); i++) {
             TextView tg = text(skin.mood[i], 11,
                     0xEBFFFFFF, false);
             tg.setSingleLine(true);
@@ -14587,12 +14647,13 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             tg.setBackground(roundStroke(0x1FFFFFFF, 999,
                     0x40FFFFFF));
             LinearLayout.LayoutParams tp = lp(-2, -2);
-            if (i > 0) tp.leftMargin = dp(7);
+            tp.leftMargin = dp(7);
             tags.addView(tg, tp);
         }
-        content.addView(tags);
+        chipWrap.addView(tags);
+        content.addView(chipWrap);
         FrameLayout.LayoutParams clp =
-                new FrameLayout.LayoutParams(dp(262), -2);
+                new FrameLayout.LayoutParams(dp(288), -2);
         clp.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
         hero.addView(content, clp);
         // 换一批 pill, top-right over the scene sky
@@ -14705,11 +14766,21 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                         .createBitmap(w, h,
                                 android.graphics.Bitmap
                                         .Config.ARGB_8888);
+                // v3.44 boss photo: static scene (tree
+                // body/gifts/snow/frame) shrank into a
+                // small top-left inset, only the anim
+                // layer was full-size. createBitmap has
+                // no density, so drawBitmap scaled it
+                // down on hi-dpi phones. Pin density +
+                // draw into the full dst rect below.
+                staticBmp.setDensity(getResources()
+                        .getDisplayMetrics().densityDpi);
                 drawStatic(new Canvas(staticBmp));
             }
             paint.reset();
             paint.setAntiAlias(true);
-            c.drawBitmap(staticBmp, 0, 0, paint);
+            c.drawBitmap(staticBmp, null,
+                    new RectF(0, 0, w, h), paint);
             drawAnim(c, w, h,
                     android.os.SystemClock.uptimeMillis()
                             / 1000.0);
@@ -14876,15 +14947,15 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             if ("xmas".equals(id)) {
                 float rx = w * 0.80f;
                 float base = h - dp(14);
-                float top = base - dp(126);
+                float top = base - dp(112);
                 for (int i = 0; i < 38; i++) {
                     double frac = i / 37.0;
                     double ang = frac * Math.PI * 5.2;
                     float rad = dp(9) + (float) frac * dp(40);
                     float x = rx + (float) Math.cos(ang)
                             * rad;
-                    float y = top + dp(14)
-                            + (float) frac * dp(104);
+                    float y = top + dp(12)
+                            + (float) frac * dp(92);
                     double pulse = 0.5 + 0.5 * Math.sin(
                             t * 4.2 - i * 0.85);
                     int col = cols[i % cols.length];
@@ -14898,7 +14969,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                             dp(2 + (float) pulse * 1.4f),
                             paint);
                 }
-                float sx = rx, sy = base - dp(134);
+                float sx = rx, sy = base - dp(120);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeCap(Paint.Cap.ROUND);
                 for (int k = 0; k < 2; k++) {
@@ -15460,8 +15531,8 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     paint.setShader(null);
                     // layered pine tree
                     float base = h - dp(14);
-                    float[][] tiers = {{52, 54}, {42, 80},
-                            {31, 104}, {20, 126}};
+                    float[][] tiers = {{52, 48}, {42, 70},
+                            {31, 92}, {20, 112}};
                     for (float[] t : tiers) {
                         float hw = dp(t[0]);
                         float ty = base - dp(t[1]);
@@ -15483,11 +15554,11 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     paint.setColor(0xFF5C3A24);
                     c.drawRect(rx - dp(5), base - dp(6),
                             rx + dp(5), base + dp(4), paint);
-                    star(c, rx, base - dp(134), dp(10),
+                    star(c, rx, base - dp(120), dp(10),
                             0xFFFFD66E);
                     for (int i = 0; i < 30; i++) {
                         float y = base - dp(18)
-                                - rnd.nextFloat() * dp(100);
+                                - rnd.nextFloat() * dp(88);
                         float spread = dp(12)
                                 + (base - y) * 0.30f;
                         float x = rx + (rnd.nextFloat() * 2 - 1)
