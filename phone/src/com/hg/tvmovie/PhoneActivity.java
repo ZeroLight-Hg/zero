@@ -543,18 +543,8 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
     private LinearLayout sheetDescToggle;
     private TextView sheetDescToggleText;
     private LinearLayout sheetMeta, sheetEpBox, sheetCastBox;
-    // v3.40 boss: 剧评小圈放详情抽屉顶部标签切换
-    // (选集下面是短评, 小圈再往下太靠下).
-    private LinearLayout sheetDetailBox, sheetCircleBox;
-    private TextView sheetTabDetail, sheetTabCircle;
-    private boolean sheetCircleTab = false;
-    private String circleTitle = "", circleYear = "";
-    private boolean circleLoaded = false, circleLoading = false;
-    private java.util.List<Circle.Comment> circleComments =
-            new ArrayList<>();
-    private String circleSort = "hot"; // hot | new
-    private boolean circleOnlyEp = false;
-    private Circle.Comment circleReplyTo = null;
+    // v3.42 boss: 剧评小圈已删 (不好管控); 账号头像/名称保留.
+    private LinearLayout sheetDetailBox;
     // v2.81 detail extras shared with playback detail
     // (DetailExtras, mockup detail-mockups-v2)
     private DetailExtras sheetExtras;
@@ -19519,7 +19509,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                 spinBusyIcon(accountSyncPill, true);
             card.addView(menuDivider());
             card.addView(menuRow(IconView.PERSON,
-                    "修改名称和头像", "小圈里显示",
+                    "修改名称和头像", "",
                     v -> showProfileDialog()));
             card.addView(menuDivider());
             card.addView(menuRow(IconView.SWAP, "退出登录",
@@ -19681,7 +19671,6 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                         buildMyBody();
                         refreshMy();
                     }
-                    if (sheetCircleTab) renderCircle();
                 }
                 @Override public void fail(String message) {
                     saving[0] = false;
@@ -21719,36 +21708,10 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         LinearLayout.LayoutParams bannerLp = lp(-1, -2);
         bannerLp.bottomMargin = dp(12);
         body.addView(sheetDeadBanner, bannerLp);
-        // v3.40 boss: 抽屉顶部标签 详情 | 剧评小圈.
-        // v3.41 boss SYNC RULE: 首页详情页加的任何东西
-        // 必须同步到播放界面的详情页 (HgVideoActivity
-        // skin detail), and vice versa. Circle lives in
-        // both; keep the two in step.
-        LinearLayout sheetTabs = row();
-        sheetTabs.setBackground(glass(999));
-        sheetTabs.setPadding(dp(4), dp(4), dp(4), dp(4));
-        sheetTabDetail = text("详情", 14.5f, INK, true);
-        sheetTabCircle = text("剧评小圈", 14.5f, SUB, false);
-        for (TextView t : new TextView[]{sheetTabDetail,
-                sheetTabCircle}) {
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(9), 0, dp(9));
-            pressScale(t, 0.97f);
-        }
-        sheetTabDetail.setOnClickListener(
-                v -> showSheetTab(false));
-        sheetTabCircle.setOnClickListener(
-                v -> showSheetTab(true));
-        sheetTabs.addView(sheetTabDetail, weightLp(1));
-        sheetTabs.addView(sheetTabCircle, weightLp(1));
-        LinearLayout.LayoutParams tabsLp2 = lp(-1, -2);
-        tabsLp2.bottomMargin = dp(16);
-        body.addView(sheetTabs, tabsLp2);
+        // v3.42 boss: 剧评小圈已删, 详情抽屉无顶部标签.
+        // SYNC RULE: 首页详情加任何东西必须同步播放详情.
         sheetDetailBox = col();
         body.addView(sheetDetailBox, lp(-1, -2));
-        sheetCircleBox = col();
-        sheetCircleBox.setVisibility(View.GONE);
-        body.addView(sheetCircleBox, lp(-1, -2));
         sheetTitle = text("", 30, INK, true);
         sheetTitle.setMaxLines(2);
         sheetTitle.setEllipsize(TextUtils.TruncateAt.END);
@@ -21908,497 +21871,6 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         sheetOverlay.addView(sheetPanel, panelLp);
         rootWrap.addView(sheetOverlay,
                 new FrameLayout.LayoutParams(-1, -1));
-    }
-
-    // ---------- v3.40 boss: 剧评小圈 ----------
-
-    private void showSheetTab(boolean circle) {
-        sheetCircleTab = circle;
-        if (sheetDetailBox != null)
-            sheetDetailBox.setVisibility(circle
-                    ? View.GONE : View.VISIBLE);
-        if (sheetCircleBox != null)
-            sheetCircleBox.setVisibility(circle
-                    ? View.VISIBLE : View.GONE);
-        if (sheetTabDetail != null) {
-            sheetTabDetail.setBackground(circle
-                    ? null : accentGrad(999));
-            sheetTabDetail.setTextColor(circle
-                    ? SUB : Color.WHITE);
-            sheetTabCircle.setBackground(circle
-                    ? accentGrad(999) : null);
-            sheetTabCircle.setTextColor(circle
-                    ? Color.WHITE : SUB);
-        }
-        if (sheetScroll != null) sheetScroll.scrollTo(0, 0);
-        if (circle) {
-            // Expand so the circle has room; detail keeps
-            // its default height behaviour untouched.
-            animateSheetHeight(sheetMaxH);
-            if (!circleLoaded && !circleLoading)
-                loadCircle();
-            else renderCircle();
-        }
-    }
-
-    private void resetCircle(Cms.Vod vod) {
-        circleTitle = vod == null || vod.name == null
-                ? "" : vod.name.trim();
-        circleYear = vod == null || vod.year == null
-                ? "" : vod.year.trim();
-        circleLoaded = false;
-        circleLoading = false;
-        circleComments = new ArrayList<>();
-        circleReplyTo = null;
-        circleOnlyEp = false;
-        if (sheetCircleBox != null)
-            sheetCircleBox.removeAllViews();
-        showSheetTab(false);
-    }
-
-    private int circleEp() {
-        // Attach current episode only for series.
-        if (sheetSources == null || sheetSources.isEmpty())
-            return 0;
-        int n = sheetSources.get(
-                Math.min(sheetSource,
-                        sheetSources.size() - 1))
-                .episodes.size();
-        return n > 1 ? sheetEp + 1 : 0;
-    }
-
-    private void loadCircle() {
-        if (circleTitle.isEmpty()) return;
-        circleLoading = true;
-        renderCircle();
-        final String title = circleTitle;
-        final String year = circleYear;
-        Circle.fetch(title, year, new Circle.ListCallback() {
-            @Override public void ok(
-                    java.util.List<Circle.Comment> list) {
-                if (!title.equals(circleTitle)) return;
-                circleLoading = false;
-                circleLoaded = true;
-                circleComments = list;
-                if (sheetCircleTab) renderCircle();
-            }
-            @Override public void fail(String message) {
-                if (!title.equals(circleTitle)) return;
-                circleLoading = false;
-                circleLoaded = false;
-                if (sheetCircleTab) renderCircleError(message);
-            }
-        });
-    }
-
-    private TextView circleChip(String label, boolean sel,
-                                Runnable onTap) {
-        TextView t = text(label, 13, sel ? Color.WHITE : SUB,
-                sel);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(14), dp(7), dp(14), dp(7));
-        t.setBackground(sel ? accentGrad(999)
-                : roundStroke(0x1AFFFFFF, 999, LINE));
-        t.setOnClickListener(v -> onTap.run());
-        pressScale(t, 0.95f);
-        return t;
-    }
-
-    private String circleTime(long t) {
-        if (t <= 0) return "";
-        long diff = System.currentTimeMillis() - t;
-        if (diff < 60_000) return "刚刚";
-        if (diff < 3600_000) return diff / 60_000 + "分钟前";
-        if (diff < 24 * 3600_000L)
-            return diff / 3600_000 + "小时前";
-        if (diff < 30L * 24 * 3600_000)
-            return diff / (24 * 3600_000L) + "天前";
-        return new java.text.SimpleDateFormat("M月d日",
-                java.util.Locale.CHINA)
-                .format(new java.util.Date(t));
-    }
-
-    private void renderCircleError(String message) {
-        if (sheetCircleBox == null) return;
-        sheetCircleBox.removeAllViews();
-        TextView t = text(message + "，点这里重试",
-                13.5f, SUB, false);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(16), dp(28), dp(16), dp(28));
-        t.setBackground(glass(18));
-        t.setOnClickListener(v -> loadCircle());
-        sheetCircleBox.addView(t, lp(-1, -2));
-    }
-
-    private void renderCircle() {
-        if (sheetCircleBox == null) return;
-        sheetCircleBox.removeAllViews();
-
-        // sort / filter chips
-        LinearLayout chips = row();
-        TextView hot = circleChip("热门",
-                "hot".equals(circleSort), () -> {
-                    circleSort = "hot";
-                    renderCircle();
-                });
-        chips.addView(hot, lp(-2, -2));
-        TextView newest = circleChip("最新",
-                "new".equals(circleSort), () -> {
-                    circleSort = "new";
-                    renderCircle();
-                });
-        LinearLayout.LayoutParams newLp = lp(-2, -2);
-        newLp.leftMargin = dp(8);
-        chips.addView(newest, newLp);
-        int ep = circleEp();
-        if (ep > 0) {
-            TextView only = circleChip("只看第" + ep + "集",
-                    circleOnlyEp, () -> {
-                        circleOnlyEp = !circleOnlyEp;
-                        renderCircle();
-                    });
-            LinearLayout.LayoutParams onlyLp = lp(-2, -2);
-            onlyLp.leftMargin = dp(8);
-            chips.addView(only, onlyLp);
-        }
-        View spacer = new View(this);
-        chips.addView(spacer, weightLp(1));
-        int total = 0;
-        for (Circle.Comment c : circleComments)
-            if (!c.deleted) total++;
-        chips.addView(text(total + " 条评论", 12.5f, FAINT,
-                false), lp(-2, -2));
-        sheetCircleBox.addView(chips, lp(-1, -2));
-
-        // composer / login prompt
-        LinearLayout.LayoutParams compLp = lp(-1, -2);
-        compLp.topMargin = dp(14);
-        sheetCircleBox.addView(buildCircleComposer(), compLp);
-
-        if (circleLoading && !circleLoaded) {
-            TextView t = text("正在加载评论…", 13.5f, SUB,
-                    false);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(30), 0, dp(30));
-            sheetCircleBox.addView(t, lp(-1, -2));
-            return;
-        }
-
-        // top-level sorted, replies under their parent
-        java.util.List<Circle.Comment> tops =
-                new ArrayList<>();
-        java.util.Map<String,
-                java.util.List<Circle.Comment>> replies =
-                new java.util.HashMap<>();
-        for (Circle.Comment c : circleComments) {
-            if (c.parent == null || c.parent.isEmpty())
-                tops.add(c);
-            else replies.computeIfAbsent(c.parent,
-                    k -> new ArrayList<>()).add(c);
-        }
-        java.util.Collections.sort(tops, (a, b) -> {
-            if ("hot".equals(circleSort)
-                    && a.likes != b.likes)
-                return Integer.compare(b.likes, a.likes);
-            return Long.compare(b.createdAt, a.createdAt);
-        });
-        int shown = 0;
-        for (Circle.Comment c : tops) {
-            java.util.List<Circle.Comment> kids =
-                    replies.get(c.id);
-            boolean hasKids = kids != null && !kids.isEmpty();
-            if (c.deleted && !hasKids) continue;
-            if (circleOnlyEp && ep > 0 && c.ep != ep)
-                continue;
-            shown++;
-            LinearLayout.LayoutParams rowLp = lp(-1, -2);
-            rowLp.topMargin = dp(14);
-            sheetCircleBox.addView(
-                    buildCircleRow(c, false), rowLp);
-            if (hasKids) {
-                java.util.Collections.sort(kids, (a, b) ->
-                        Long.compare(a.createdAt,
-                                b.createdAt));
-                for (Circle.Comment kid : kids) {
-                    if (kid.deleted) continue;
-                    LinearLayout kidWrap = row();
-                    View indent = new View(this);
-                    kidWrap.addView(indent, lp(dp(46), 1));
-                    kidWrap.addView(
-                            buildCircleRow(kid, true),
-                            weightLp(1));
-                    LinearLayout.LayoutParams kidLp =
-                            lp(-1, -2);
-                    kidLp.topMargin = dp(10);
-                    sheetCircleBox.addView(kidWrap, kidLp);
-                }
-            }
-        }
-        if (shown == 0) {
-            TextView t = text(circleOnlyEp
-                    ? "这一集还没有评论，来写第一条吧"
-                    : "还没有评论，来写第一条吧",
-                    13.5f, SUB, false);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(0, dp(30), 0, dp(30));
-            sheetCircleBox.addView(t, lp(-1, -2));
-        }
-    }
-
-    private View buildCircleComposer() {
-        LinearLayout box = col();
-        box.setBackground(glass(20));
-        box.setPadding(dp(14), dp(12), dp(14), dp(12));
-        if (!AccountSync.loggedIn()) {
-            TextView t = text("登录后参与评论，和大家一起聊这部剧",
-                    13.5f, INK, false);
-            t.setGravity(Gravity.CENTER);
-            box.addView(t, lp(-1, -2));
-            TextView login = text("登录 / 注册", 14.5f,
-                    Color.WHITE, true);
-            login.setGravity(Gravity.CENTER);
-            login.setPadding(0, dp(11), 0, dp(11));
-            login.setBackground(accentGrad(14));
-            login.setOnClickListener(
-                    v -> showAccountDialog(false));
-            pressScale(login, 0.97f);
-            LinearLayout.LayoutParams loginLp = lp(-1, -2);
-            loginLp.topMargin = dp(12);
-            box.addView(login, loginLp);
-            return box;
-        }
-        LinearLayout head = row();
-        Circle.AvatarView avatar = new Circle.AvatarView(
-                this, AccountSync.avatarIdx());
-        head.addView(avatar, lp(dp(34), dp(34)));
-        LinearLayout who = col();
-        TextView name = text(AccountSync.displayName(),
-                14, INK, true);
-        name.setSingleLine(true);
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        who.addView(name);
-        int ep = circleEp();
-        String sub = circleReplyTo != null
-                ? "回复 @" + circleReplyTo.name
-                : ep > 0 ? "评论会标上第" + ep + "集"
-                : "和大家一起聊这部剧";
-        TextView subT = text(sub, 12, SUB, false);
-        LinearLayout.LayoutParams subLp = lp(-1, -2);
-        subLp.topMargin = dp(2);
-        who.addView(subT, subLp);
-        LinearLayout.LayoutParams whoLp = weightLp(1);
-        whoLp.leftMargin = dp(10);
-        head.addView(who, whoLp);
-        if (circleReplyTo != null) {
-            TextView cancel = text("取消回复", 12.5f, SUB,
-                    false);
-            cancel.setPadding(dp(10), dp(7), dp(10), dp(7));
-            cancel.setBackground(
-                    roundStroke(0x1AFFFFFF, 999, LINE));
-            cancel.setOnClickListener(v -> {
-                circleReplyTo = null;
-                renderCircle();
-            });
-            pressScale(cancel, 0.95f);
-            head.addView(cancel, lp(-2, -2));
-        }
-        box.addView(head, lp(-1, -2));
-
-        LinearLayout inputRow = row();
-        EditText input = new EditText(this);
-        input.setHint(circleReplyTo != null
-                ? "回复 @" + circleReplyTo.name + "…"
-                : "说说你的看法…");
-        input.setHintTextColor(FAINT);
-        input.setTextColor(INK);
-        input.setTextSize(TypedValue.COMPLEX_UNIT_PX,
-                14.5f * u);
-        input.setMaxLines(4);
-        input.setPadding(dp(14), dp(11), dp(14), dp(11));
-        input.setBackground(
-                roundStroke(0x14FFFFFF, 16, LINE));
-        inputRow.addView(input, weightLp(1));
-        TextView send = text("发送", 14.5f, Color.WHITE,
-                true);
-        send.setGravity(Gravity.CENTER);
-        send.setPadding(dp(18), dp(12), dp(18), dp(12));
-        send.setBackground(accentGrad(16));
-        LinearLayout.LayoutParams sendLp = lp(-2, -2);
-        sendLp.leftMargin = dp(10);
-        inputRow.addView(send, sendLp);
-        pressScale(send, 0.95f);
-        final boolean[] sending = {false};
-        send.setOnClickListener(v -> {
-            if (sending[0]) return;
-            String text = input.getText().toString().trim();
-            if (text.isEmpty()) {
-                toast("先写点什么再发送");
-                return;
-            }
-            if (text.codePointCount(0, text.length())
-                    > 500) {
-                toast("评论最多 500 个字");
-                return;
-            }
-            // v3.41 boss: 评论违禁词过滤.
-            if (Circle.hasBannedWord(text)) {
-                toast(Circle.BANNED_MSG);
-                return;
-            }
-            sending[0] = true;
-            send.setText("发送中…");
-            String parent = circleReplyTo == null
-                    ? "" : circleReplyTo.id;
-            int postEp = circleReplyTo != null
-                    ? circleReplyTo.ep : circleEp();
-            Circle.post(circleTitle, circleYear, text,
-                    postEp, parent,
-                    new Circle.OneCallback() {
-                @Override public void ok(
-                        Circle.Comment comment) {
-                    sending[0] = false;
-                    circleComments.add(comment);
-                    circleReplyTo = null;
-                    toast("评论成功");
-                    renderCircle();
-                }
-                @Override public void fail(String message) {
-                    sending[0] = false;
-                    send.setText("发送");
-                    toast(message);
-                }
-            });
-        });
-        LinearLayout.LayoutParams inputLp = lp(-1, -2);
-        inputLp.topMargin = dp(12);
-        box.addView(inputRow, inputLp);
-        return box;
-    }
-
-    private View buildCircleRow(Circle.Comment c,
-                                boolean isReply) {
-        LinearLayout rowBox = row();
-        rowBox.setGravity(Gravity.TOP);
-        Circle.AvatarView avatar = new Circle.AvatarView(
-                this, c.avatar);
-        int av = isReply ? 30 : 38;
-        rowBox.addView(avatar, lp(dp(av), dp(av)));
-        LinearLayout colBox = col();
-        LinearLayout nameRow = row();
-        TextView name = text(c.name, 13.5f, INK, true);
-        name.setSingleLine(true);
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        nameRow.addView(name, lp(-2, -2));
-        if (c.ep > 0) {
-            TextView badge = text("第" + c.ep + "集",
-                    11, accent(), true);
-            badge.setPadding(dp(7), dp(2), dp(7), dp(2));
-            badge.setBackground(
-                    roundStroke(0x1AFFFFFF, 999, LINE));
-            LinearLayout.LayoutParams badgeLp = lp(-2, -2);
-            badgeLp.leftMargin = dp(8);
-            nameRow.addView(badge, badgeLp);
-        }
-        TextView time = text(circleTime(c.createdAt),
-                11.5f, FAINT, false);
-        LinearLayout.LayoutParams timeLp = lp(-2, -2);
-        timeLp.leftMargin = dp(8);
-        nameRow.addView(time, timeLp);
-        colBox.addView(nameRow, lp(-1, -2));
-
-        TextView body = text(c.deleted
-                ? "该评论已删除" : c.text,
-                14.5f, c.deleted ? FAINT : INK, false);
-        body.setLineSpacing(dp(4), 1f);
-        LinearLayout.LayoutParams bodyLp = lp(-1, -2);
-        bodyLp.topMargin = dp(4);
-        colBox.addView(body, bodyLp);
-
-        if (!c.deleted) {
-            LinearLayout actions = row();
-            TextView like = text(
-                    (c.likedByMe ? "♥ " : "♡ ")
-                            + (c.likes > 0 ? c.likes : "点赞"),
-                    12.5f, c.likedByMe ? PINK : SUB,
-                    c.likedByMe);
-            like.setPadding(0, dp(6), dp(14), dp(6));
-            final boolean[] liking = {false};
-            like.setOnClickListener(v -> {
-                if (liking[0]) return;
-                if (!AccountSync.loggedIn()) {
-                    showAccountDialog(false);
-                    return;
-                }
-                liking[0] = true;
-                Circle.like(circleTitle, circleYear, c.id,
-                        new Circle.SimpleCallback() {
-                    @Override public void ok(
-                            org.json.JSONObject json) {
-                        liking[0] = false;
-                        c.likes = json.optInt("likes",
-                                c.likes);
-                        c.likedByMe = json.optBoolean(
-                                "likedByMe", c.likedByMe);
-                        renderCircle();
-                    }
-                    @Override public void fail(
-                            String message) {
-                        liking[0] = false;
-                        toast(message);
-                    }
-                });
-            });
-            pressScale(like, 0.95f);
-            actions.addView(like, lp(-2, -2));
-            if (!isReply) {
-                TextView reply = text("回复", 12.5f, SUB,
-                        false);
-                reply.setPadding(0, dp(6), dp(14), dp(6));
-                reply.setOnClickListener(v -> {
-                    if (!AccountSync.loggedIn()) {
-                        showAccountDialog(false);
-                        return;
-                    }
-                    circleReplyTo = c;
-                    renderCircle();
-                    if (sheetScroll != null)
-                        sheetScroll.smoothScrollTo(0, 0);
-                });
-                pressScale(reply, 0.95f);
-                actions.addView(reply, lp(-2, -2));
-            }
-            if (c.mine) {
-                TextView del = text("删除", 12.5f, SUB,
-                        false);
-                del.setPadding(0, dp(6), dp(14), dp(6));
-                del.setOnClickListener(v -> {
-                    Circle.delete(circleTitle, circleYear,
-                            c.id,
-                            new Circle.SimpleCallback() {
-                        @Override public void ok(
-                                org.json.JSONObject json) {
-                            c.deleted = true;
-                            c.text = "";
-                            toast("已删除");
-                            renderCircle();
-                        }
-                        @Override public void fail(
-                                String message) {
-                            toast(message);
-                        }
-                    });
-                });
-                pressScale(del, 0.95f);
-                actions.addView(del, lp(-2, -2));
-            }
-            LinearLayout.LayoutParams actLp = lp(-1, -2);
-            actLp.topMargin = dp(2);
-            colBox.addView(actions, actLp);
-        }
-        LinearLayout.LayoutParams colLp = weightLp(1);
-        colLp.leftMargin = dp(10);
-        rowBox.addView(colBox, colLp);
-        return rowBox;
     }
 
     private void setSheetHeight(int h) {
@@ -22786,7 +22258,6 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             return;
         }
         sheetVod = vod;
-        resetCircle(vod); // v3.40: 默认详情标签, 小圈点开才加载
         // v3.32 detail speed: cache first (below), and
         // queued synopsis prefetch yields the per-site
         // spider gate to this sheet's own detail call.
@@ -22973,16 +22444,6 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                         new Object[]{detail,
                                 System.currentTimeMillis()});
                 mergeDetail(sheetVod, detail);
-                if (!circleLoaded) {
-                    // v3.40: 年份/剧名详情合并后才齐,
-                    // 小圈还没加载就跟上, 别进错圈.
-                    circleTitle = sheetVod.name == null
-                            ? circleTitle
-                            : sheetVod.name.trim();
-                    circleYear = sheetVod.year == null
-                            ? circleYear
-                            : sheetVod.year.trim();
-                }
                 renderSheetCast(sheetVod, null);
                 sheetTitle.setText(sheetVod.name == null
                         ? "" : sheetVod.name);
@@ -23409,10 +22870,23 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                 .matcher(name).find()) res = "4K";
         else if (java.util.regex.Pattern.compile("(?i)\\b2k\\b")
                 .matcher(name).find()) res = "2K";
+        // v3.42: 第1季第11集 -> 11, season is not episode
         m = java.util.regex.Pattern.compile(
-                "(?i)(?:S\\d{1,2}E|EP|第\\s*)(\\d{1,4})(?:集|话|期)?")
+                "第\\s*(\\d{1,4})\\s*(?:集|话|期)")
                 .matcher(name);
         if (m.find()) epNo = m.group(1);
+        if (epNo.isEmpty()) {
+            m = java.util.regex.Pattern.compile(
+                    "(?i)(?:S\\d{1,2}E|EP|(?<![a-z0-9])E)\\s*(\\d{1,4})(?!\\d)")
+                    .matcher(name);
+            if (m.find()) epNo = m.group(1);
+        }
+        if (epNo.isEmpty()) {
+            m = java.util.regex.Pattern.compile(
+                    "第\\s*(\\d{1,4})(?!\\s*季)")
+                    .matcher(name);
+            if (m.find()) epNo = m.group(1);
+        }
         // v2.7 boss: keep the episode number in the short
         // label, e.g. 第1集·3.6GB (file names carry no number,
         // so fall back to list position).

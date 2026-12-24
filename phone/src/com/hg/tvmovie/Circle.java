@@ -8,33 +8,14 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
- * v3.40 boss: 剧评小圈. Real comments on the zero-account
- * backend (same DO as account sync): public read, login to
- * post / like / reply. Comments group by normalized
- * title+year server-side, so the same drama from another
- * interface lands in the same circle. No blind retries:
- * like is a toggle and a retried post would duplicate.
+ * v3.42 boss: 剧评小圈已删 (不好管控). This class now
+ * only holds the 8 built-in account avatars and the
+ * banned-word filter for account names/usernames.
  */
 public final class Circle {
 
@@ -43,20 +24,6 @@ public final class Circle {
     public static final String[] AVATAR_NAMES = {
             "橙星", "紫月", "青猫", "粉熊",
             "蓝鲸", "绿芽", "金阳", "红狐"};
-
-    public static final class Comment {
-        public String id = "";
-        public String name = "";
-        public int avatar = 0;
-        public String text = "";
-        public int ep = 0;
-        public String parent = "";
-        public int likes = 0;
-        public boolean likedByMe = false;
-        public boolean mine = false;
-        public boolean deleted = false;
-        public long createdAt = 0;
-    }
 
 
     // v3.41 boss: 评论/名称违禁词过滤. Same list enforced
@@ -217,203 +184,6 @@ public final class Circle {
     public static final String BANNED_NAME_MSG =
             "名称含有违禁词，请换一个";
 
-    public interface ListCallback {
-        void ok(List<Comment> comments);
-        void fail(String message);
-    }
-
-    public interface OneCallback {
-        void ok(Comment comment);
-        void fail(String message);
-    }
-
-    public interface SimpleCallback {
-        void ok(JSONObject json);
-        void fail(String message);
-    }
-
-    private static final Handler MAIN =
-            new Handler(Looper.getMainLooper());
-    // Own thread: comments must not queue behind account
-    // sync (single-thread EXEC there) or playback work.
-    private static final ExecutorService EXEC =
-            Executors.newSingleThreadExecutor(r -> {
-                Thread t = new Thread(r, "zero-circle");
-                t.setDaemon(true);
-                return t;
-            });
-
-    private static final class Resp {
-        int code;
-        JSONObject json = new JSONObject();
-    }
-
-    private static Resp http(String method, String path,
-                             JSONObject body, boolean auth)
-            throws Exception {
-        HttpURLConnection c = (HttpURLConnection)
-                new URL(AccountSync.baseUrl() + path)
-                        .openConnection();
-        c.setRequestMethod(method);
-        c.setConnectTimeout(10000);
-        c.setReadTimeout(15000);
-        c.setRequestProperty("User-Agent", "Zero/3.41 (Android)");
-        c.setRequestProperty("Accept", "application/json");
-        if (auth) {
-            String tk = AccountSync.bearerToken();
-            if (!tk.isEmpty())
-                c.setRequestProperty("Authorization",
-                        "Bearer " + tk);
-        }
-        if (body != null) {
-            byte[] bytes = body.toString()
-                    .getBytes(StandardCharsets.UTF_8);
-            c.setDoOutput(true);
-            c.setRequestProperty("Content-Type",
-                    "application/json; charset=utf-8");
-            c.setFixedLengthStreamingMode(bytes.length);
-            try (OutputStream os = c.getOutputStream()) {
-                os.write(bytes);
-            }
-        }
-        Resp r = new Resp();
-        r.code = c.getResponseCode();
-        InputStream is = r.code >= 400
-                ? c.getErrorStream() : c.getInputStream();
-        StringBuilder sb = new StringBuilder();
-        if (is != null) {
-            try (BufferedReader br = new BufferedReader(
-                    new InputStreamReader(is,
-                            StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = br.readLine()) != null)
-                    sb.append(line);
-            }
-        }
-        c.disconnect();
-        try {
-            if (sb.length() > 0)
-                r.json = new JSONObject(sb.toString());
-        } catch (Throwable ignored) {}
-        return r;
-    }
-
-    private static String message(Resp r, String fallback) {
-        String m = r.json.optString("message", "");
-        return m.isEmpty() ? fallback : m;
-    }
-
-    private static Comment parse(JSONObject o) {
-        Comment c = new Comment();
-        c.id = o.optString("id", "");
-        c.name = o.optString("name", "");
-        c.avatar = o.optInt("avatar", 0);
-        c.text = o.optString("text", "");
-        c.ep = o.optInt("ep", 0);
-        c.parent = o.optString("parent", "");
-        c.likes = o.optInt("likes", 0);
-        c.likedByMe = o.optBoolean("likedByMe", false);
-        c.mine = o.optBoolean("mine", false);
-        c.deleted = o.optBoolean("deleted", false);
-        c.createdAt = o.optLong("createdAt", 0);
-        return c;
-    }
-
-    public static void fetch(String title, String year,
-                             ListCallback cb) {
-        EXEC.execute(() -> {
-            try {
-                String path = "/api/comments?title="
-                        + URLEncoder.encode(title, "UTF-8")
-                        + "&year=" + URLEncoder.encode(
-                                year == null ? "" : year, "UTF-8");
-                Resp r = http("GET", path, null, true);
-                if (r.code == 200 && r.json.optBoolean("ok")) {
-                    JSONArray arr = r.json.optJSONArray(
-                            "comments");
-                    List<Comment> out = new ArrayList<>();
-                    if (arr != null)
-                        for (int i = 0; i < arr.length(); i++)
-                            out.add(parse(arr.optJSONObject(i)));
-                    MAIN.post(() -> cb.ok(out));
-                } else {
-                    String m = message(r, "评论加载失败");
-                    MAIN.post(() -> cb.fail(m));
-                }
-            } catch (Throwable t) {
-                MAIN.post(() -> cb.fail(
-                        "网络不通，检查网络后重试"));
-            }
-        });
-    }
-
-    public static void post(String title, String year,
-                            String text, int ep, String parent,
-                            OneCallback cb) {
-        EXEC.execute(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("title", title);
-                body.put("year", year == null ? "" : year);
-                body.put("text", text);
-                body.put("ep", ep);
-                if (parent != null && !parent.isEmpty())
-                    body.put("parent", parent);
-                Resp r = http("POST", "/api/comments",
-                        body, true);
-                if ((r.code == 200 || r.code == 201)
-                        && r.json.optBoolean("ok")) {
-                    Comment c = parse(r.json.optJSONObject(
-                            "comment"));
-                    MAIN.post(() -> cb.ok(c));
-                } else {
-                    String m = message(r, "评论失败，请稍后重试");
-                    MAIN.post(() -> cb.fail(m));
-                }
-            } catch (Throwable t) {
-                MAIN.post(() -> cb.fail(
-                        "网络不通，检查网络后重试"));
-            }
-        });
-    }
-
-    public static void like(String title, String year,
-                            String id, SimpleCallback cb) {
-        simple("/api/comments/like", title, year, id, cb);
-    }
-
-    public static void delete(String title, String year,
-                              String id, SimpleCallback cb) {
-        simple("/api/comments/delete", title, year, id, cb);
-    }
-
-    private static void simple(String path, String title,
-                               String year, String id,
-                               SimpleCallback cb) {
-        EXEC.execute(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("title", title);
-                body.put("year", year == null ? "" : year);
-                body.put("id", id);
-                Resp r = http("POST", path, body, true);
-                if (r.code == 200 && r.json.optBoolean("ok")) {
-                    JSONObject j = r.json;
-                    MAIN.post(() -> cb.ok(j));
-                } else {
-                    String m = message(r, "操作失败，请稍后重试");
-                    MAIN.post(() -> cb.fail(m));
-                }
-            } catch (Throwable t) {
-                MAIN.post(() -> cb.fail(
-                        "网络不通，检查网络后重试"));
-            }
-        });
-    }
-
-    /** v3.40 boss: 内置 8 个头像. Hand-drawn white line
-     *  motif on its own gradient disc, same family as the
-     *  app icons; only the index 0-7 is stored server-side. */
     public static final class AvatarView extends View {
         private static final int[][] GRAD = {
                 {0xFFFF8A3D, 0xFFFF3D68}, // 橙星

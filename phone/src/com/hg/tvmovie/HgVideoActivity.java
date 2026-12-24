@@ -2243,6 +2243,32 @@ com.fongmi.android.tv.utils.Notify.show(originalMode ? "原始列表：剧名+�
         }
     }
 
+    /** v3.42 boss: highlight = real playing episode.
+     *  View activated state can stick on ep1 while ep11
+     *  plays (stale base position); adapter position
+     *  against the scanned activated item is truth. */
+    private boolean isPlayingEpItem(View c, TextView t) {
+        try {
+            if (lastBaseEpisodePos >= 0) {
+                androidx.recyclerview.widget.RecyclerView rv =
+                        skinEpRv != null ? skinEpRv
+                        : (byName("episode") instanceof
+                                androidx.recyclerview.widget
+                                        .RecyclerView
+                                ? (androidx.recyclerview.widget
+                                        .RecyclerView)
+                                        byName("episode")
+                                : null);
+                if (rv != null) {
+                    int p = rv.getChildAdapterPosition(c);
+                    if (p >= 0)
+                        return p == lastBaseEpisodePos;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return t.isActivated() || t.isSelected();
+    }
+
     private void styleEpisodeItem(View c) {
         try {
             if (!(c instanceof TextView)) return;
@@ -2264,7 +2290,7 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
             ViewGroup.LayoutParams lp = t.getLayoutParams();
             String raw = episodeRaw(t);
             if (originalMode) {
-                boolean selT = t.isActivated() || t.isSelected();
+                boolean selT = isPlayingEpItem(c, t);
                 String label = skinOn
                         ? episodeTextLabel(raw, c)
                         : originalLabel(raw, "");
@@ -2346,7 +2372,7 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
             String num = episodeDisplayNumber(raw, c);
             if (t.isActivated() && !raw.trim().isEmpty())
                 currentEpisode = num.isEmpty() ? "" : "第" + num + "集";
-            boolean sel = t.isActivated() || t.isSelected();
+            boolean sel = isPlayingEpItem(c, t);
             String cur = String.valueOf(t.getText());
             // v2.31 boss: 两选集统一抽屉款 -- cover label
             // 第N集·大小 centered on bottom gradient
@@ -3178,8 +3204,21 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
                     .matcher(name);
             if (m.matches()) return String.valueOf(
                     Integer.parseInt(m.group(1)));
+            // v3.42: 第1季第11集 must read 11, not season 1:
+            // explicit 第N集/话/期 first, then SxxE/EP,
+            // then bare 第N not followed by 季.
             m = java.util.regex.Pattern.compile(
-                    "(?i)(?:S\\d{1,2}E|EP|第\\s*)(\\d{1,4})(?:集|话|期)?")
+                    "第\\s*(\\d{1,4})\\s*(?:集|话|期)")
+                    .matcher(name);
+            if (m.find()) return String.valueOf(
+                    Integer.parseInt(m.group(1)));
+            m = java.util.regex.Pattern.compile(
+                    "(?i)(?:S\\d{1,2}E|EP|(?<![a-z0-9])E)\\s*(\\d{1,4})(?!\\d)")
+                    .matcher(name);
+            if (m.find()) return String.valueOf(
+                    Integer.parseInt(m.group(1)));
+            m = java.util.regex.Pattern.compile(
+                    "第\\s*(\\d{1,4})(?!\\s*季)")
                     .matcher(name);
             if (m.find()) return String.valueOf(
                     Integer.parseInt(m.group(1)));
@@ -3622,16 +3661,13 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
             }
             if (pos < 0 || ep == null)
                 return currentEpisode == null ? "" : currentEpisode;
-            // activated item exists: base accessors are the
-            // authoritative playing episode/position now
-            int basePos = (Integer) baseGetEpisodePosition
-                    .invoke(this);
-            Object baseEp = baseGetEpisode.invoke(this);
-            if (basePos >= 0 && basePos < total
-                    && baseEp != null) {
-                pos = basePos;
-                ep = baseEp;
-            }
+            // v3.42 boss: 实际播放11集, 选集高亮第1集.
+            // getEpisodePosition() can stay stale at 0
+            // (adapter swapped / skin grid) while the
+            // activated item is really ep11; overriding
+            // the scan with it mislabels ep1. The
+            // activated item in the adapter is truth;
+            // base accessors only confirm when they agree.
             lastBaseEpisodePos = pos;
             if (total <= 1) {
                 currentEpisode = "";
@@ -4121,735 +4157,15 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
         } catch (Throwable ignored) {}
     }
 
-    // ---------- v3.41 boss: 剧评小圈同步播放详情 ----------
-    // SYNC RULE (boss 2026-12-24): 首页详情页加的任何
-    // 东西必须同步到播放界面的详情页, and vice versa.
-    // This mirrors PhoneActivity sheet circle exactly:
-    // 详情 | 剧评小圈 top tabs, 热门/最新/只看第N集,
-    // real comments/like/reply/delete, login to post,
-    // banned-word filter (Circle.hasBannedWord + server).
-    // Loads only when the tab is opened; playback chain
-    // and start chain untouched.
-
-    private LinearLayout skinDetailBox, skinCircleBox;
-    private TextView skinTabDetail, skinTabCircle;
-    private boolean skinCircleTab = false;
-    private boolean skinCircleLoaded = false;
-    private boolean skinCircleLoading = false;
-    private boolean skinCircleOnlyEp = false;
-    private String skinCircleSort = "hot";
-    private String skinCircleTitle = "";
-    private String skinCircleYear = "";
-    private java.util.List<Circle.Comment> skinCircleComments =
-            new java.util.ArrayList<>();
-    private Circle.Comment skinCircleReplyTo = null;
-
-    private LinearLayout skinRow() {
-        LinearLayout r = new LinearLayout(this);
-        r.setOrientation(LinearLayout.HORIZONTAL);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        return r;
-    }
+    // v3.42 boss: 剧评小圈已删 (不好管控), 首页/播放详情都删;
+    // 账号头像/名称保留. SYNC RULE: 首页详情加任何东西
+    // 必须同步播放详情, and vice versa.
+    private LinearLayout skinDetailBox;
 
     private LinearLayout skinColBox() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         return c;
-    }
-
-    private android.graphics.drawable.Drawable skinStroke(
-            int fill, float radiusDp, int stroke) {
-        android.graphics.drawable.GradientDrawable g =
-                new android.graphics.drawable.GradientDrawable();
-        g.setColor(fill);
-        g.setCornerRadius(sdp(radiusDp));
-        g.setStroke(Math.max(1, sdp(1)), stroke);
-        return g;
-    }
-
-    private void skinToast(String msg) {
-        try {
-            com.fongmi.android.tv.utils.Notify.show(msg);
-        } catch (Throwable t) {
-            Toast.makeText(this, msg,
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private String skinCircleTitleNow() {
-        String nm = getIntent() == null ? ""
-                : getIntent().getStringExtra("name");
-        if (nm == null || nm.trim().isEmpty())
-            nm = baseText("name");
-        return nm == null ? "" : nm.trim();
-    }
-
-    private int skinCircleEp() {
-        try {
-            refreshCurrentEpisodeFromBase();
-            String num = epNumOf(currentEpisode);
-            if (num.isEmpty()) return 0;
-            int n = Integer.parseInt(num);
-            return n > 0 ? n : 0;
-        } catch (Throwable t) { return 0; }
-    }
-
-    private void showSkinTab(boolean circle) {
-        skinCircleTab = circle;
-        if (skinDetailBox != null)
-            skinDetailBox.setVisibility(circle
-                    ? View.GONE : View.VISIBLE);
-        if (skinCircleBox != null)
-            skinCircleBox.setVisibility(circle
-                    ? View.VISIBLE : View.GONE);
-        if (skinTabDetail != null) {
-            skinTabDetail.setBackground(circle
-                    ? null : skinAccentGrad(999));
-            skinTabDetail.setTextColor(circle
-                    ? 0xFFA7A5B3 : 0xFFFFFFFF);
-            skinTabCircle.setBackground(circle
-                    ? skinAccentGrad(999) : null);
-            skinTabCircle.setTextColor(circle
-                    ? 0xFFFFFFFF : 0xFFA7A5B3);
-        }
-        if (skinScroll != null) skinScroll.scrollTo(0, 0);
-        if (circle) {
-            // Title/year may only be complete after the
-            // base detail lands; re-read on every open and
-            // reload if the work changed (换源同剧不变).
-            String title = skinCircleTitleNow();
-            String year = getIntent() == null ? ""
-                    : getIntent().getStringExtra("hgYear");
-            year = year == null ? "" : year.trim();
-            if (!title.equals(skinCircleTitle)
-                    || !year.equals(skinCircleYear)) {
-                skinCircleTitle = title;
-                skinCircleYear = year;
-                skinCircleLoaded = false;
-                skinCircleLoading = false;
-                skinCircleComments =
-                        new java.util.ArrayList<>();
-                skinCircleReplyTo = null;
-                skinCircleOnlyEp = false;
-            }
-            if (!skinCircleLoaded && !skinCircleLoading)
-                loadSkinCircle();
-            else renderSkinCircle();
-        }
-    }
-
-    private void loadSkinCircle() {
-        if (skinCircleTitle.isEmpty()) return;
-        skinCircleLoading = true;
-        renderSkinCircle();
-        final String title = skinCircleTitle;
-        final String year = skinCircleYear;
-        Circle.fetch(title, year, new Circle.ListCallback() {
-            @Override public void ok(
-                    java.util.List<Circle.Comment> list) {
-                if (!title.equals(skinCircleTitle)) return;
-                skinCircleLoading = false;
-                skinCircleLoaded = true;
-                skinCircleComments = list;
-                if (skinCircleTab) renderSkinCircle();
-            }
-            @Override public void fail(String message) {
-                if (!title.equals(skinCircleTitle)) return;
-                skinCircleLoading = false;
-                skinCircleLoaded = false;
-                if (skinCircleTab)
-                    renderSkinCircleError(message);
-            }
-        });
-    }
-
-    private TextView skinCircleChip(String label, boolean sel,
-                                    Runnable onTap) {
-        TextView t = skinText(label, 13,
-                sel ? 0xFFFFFFFF : 0xFFA7A5B3, sel);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(sdp(14), sdp(7), sdp(14), sdp(7));
-        t.setBackground(sel ? skinAccentGrad(999)
-                : skinStroke(0x1AFFFFFF, 999, 0x33FFFFFF));
-        t.setOnClickListener(v -> onTap.run());
-        return t;
-    }
-
-    private String skinCircleTime(long t) {
-        if (t <= 0) return "";
-        long diff = System.currentTimeMillis() - t;
-        if (diff < 60_000) return "刚刚";
-        if (diff < 3600_000) return diff / 60_000 + "分钟前";
-        if (diff < 24 * 3600_000L)
-            return diff / 3600_000 + "小时前";
-        if (diff < 30L * 24 * 3600_000)
-            return diff / (24 * 3600_000L) + "天前";
-        return new java.text.SimpleDateFormat("M月d日",
-                java.util.Locale.CHINA)
-                .format(new java.util.Date(t));
-    }
-
-    private void renderSkinCircleError(String message) {
-        if (skinCircleBox == null) return;
-        skinCircleBox.removeAllViews();
-        TextView t = skinText(message + "，点这里重试",
-                13.5f, 0xFFA7A5B3, false);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(sdp(16), sdp(28), sdp(16), sdp(28));
-        t.setBackground(skinGlass(18));
-        t.setOnClickListener(v -> loadSkinCircle());
-        skinCircleBox.addView(t,
-                new LinearLayout.LayoutParams(-1, -2));
-    }
-
-    private void renderSkinCircle() {
-        if (skinCircleBox == null) return;
-        skinCircleBox.removeAllViews();
-
-        LinearLayout chips = skinRow();
-        chips.addView(skinCircleChip("热门",
-                "hot".equals(skinCircleSort), () -> {
-                    skinCircleSort = "hot";
-                    renderSkinCircle();
-                }), new LinearLayout.LayoutParams(-2, -2));
-        LinearLayout.LayoutParams newLp =
-                new LinearLayout.LayoutParams(-2, -2);
-        newLp.leftMargin = sdp(8);
-        chips.addView(skinCircleChip("最新",
-                "new".equals(skinCircleSort), () -> {
-                    skinCircleSort = "new";
-                    renderSkinCircle();
-                }), newLp);
-        int ep = skinCircleEp();
-        if (ep > 0) {
-            LinearLayout.LayoutParams onlyLp =
-                    new LinearLayout.LayoutParams(-2, -2);
-            onlyLp.leftMargin = sdp(8);
-            chips.addView(skinCircleChip("只看第" + ep + "集",
-                    skinCircleOnlyEp, () -> {
-                        skinCircleOnlyEp = !skinCircleOnlyEp;
-                        renderSkinCircle();
-                    }), onlyLp);
-        }
-        View spacer = new View(this);
-        chips.addView(spacer,
-                new LinearLayout.LayoutParams(0, 1, 1f));
-        int total = 0;
-        for (Circle.Comment c : skinCircleComments)
-            if (!c.deleted) total++;
-        chips.addView(skinText(total + " 条评论", 12.5f,
-                0xFF8B8896, false),
-                new LinearLayout.LayoutParams(-2, -2));
-        skinCircleBox.addView(chips,
-                new LinearLayout.LayoutParams(-1, -2));
-
-        LinearLayout.LayoutParams compLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        compLp.topMargin = sdp(14);
-        skinCircleBox.addView(buildSkinCircleComposer(),
-                compLp);
-
-        if (skinCircleLoading && !skinCircleLoaded) {
-            TextView t = skinText("正在加载评论…", 13.5f,
-                    0xFFA7A5B3, false);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(0, sdp(30), 0, sdp(30));
-            skinCircleBox.addView(t,
-                    new LinearLayout.LayoutParams(-1, -2));
-            return;
-        }
-
-        java.util.List<Circle.Comment> tops =
-                new java.util.ArrayList<>();
-        java.util.Map<String,
-                java.util.List<Circle.Comment>> replies =
-                new java.util.HashMap<>();
-        for (Circle.Comment c : skinCircleComments) {
-            if (c.parent == null || c.parent.isEmpty())
-                tops.add(c);
-            else replies.computeIfAbsent(c.parent,
-                    k -> new java.util.ArrayList<>()).add(c);
-        }
-        java.util.Collections.sort(tops, (a, b) -> {
-            if ("hot".equals(skinCircleSort)
-                    && a.likes != b.likes)
-                return Integer.compare(b.likes, a.likes);
-            return Long.compare(b.createdAt, a.createdAt);
-        });
-        int shown = 0;
-        for (Circle.Comment c : tops) {
-            java.util.List<Circle.Comment> kids =
-                    replies.get(c.id);
-            boolean hasKids = kids != null && !kids.isEmpty();
-            if (c.deleted && !hasKids) continue;
-            if (skinCircleOnlyEp && ep > 0 && c.ep != ep)
-                continue;
-            shown++;
-            LinearLayout.LayoutParams rowLp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            rowLp.topMargin = sdp(14);
-            skinCircleBox.addView(
-                    buildSkinCircleRow(c, false), rowLp);
-            if (hasKids) {
-                java.util.Collections.sort(kids, (a, b) ->
-                        Long.compare(a.createdAt,
-                                b.createdAt));
-                for (Circle.Comment kid : kids) {
-                    if (kid.deleted) continue;
-                    LinearLayout kidWrap = skinRow();
-                    kidWrap.setGravity(Gravity.TOP);
-                    kidWrap.addView(new View(this),
-                            new LinearLayout.LayoutParams(
-                                    sdp(46), 1));
-                    kidWrap.addView(
-                            buildSkinCircleRow(kid, true),
-                            new LinearLayout.LayoutParams(
-                                    0, -2, 1f));
-                    LinearLayout.LayoutParams kidLp =
-                            new LinearLayout.LayoutParams(-1, -2);
-                    kidLp.topMargin = sdp(10);
-                    skinCircleBox.addView(kidWrap, kidLp);
-                }
-            }
-        }
-        if (shown == 0) {
-            TextView t = skinText(skinCircleOnlyEp
-                    ? "这一集还没有评论，来写第一条吧"
-                    : "还没有评论，来写第一条吧",
-                    13.5f, 0xFFA7A5B3, false);
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(0, sdp(30), 0, sdp(30));
-            skinCircleBox.addView(t,
-                    new LinearLayout.LayoutParams(-1, -2));
-        }
-    }
-
-    private View buildSkinCircleComposer() {
-        LinearLayout box = skinColBox();
-        box.setBackground(skinGlass(20));
-        box.setPadding(sdp(14), sdp(12), sdp(14), sdp(12));
-        if (!AccountSync.loggedIn()) {
-            TextView t = skinText(
-                    "登录后参与评论，和大家一起聊这部剧",
-                    13.5f, 0xFFFFFFFF, false);
-            t.setGravity(Gravity.CENTER);
-            box.addView(t,
-                    new LinearLayout.LayoutParams(-1, -2));
-            TextView login = skinText("登录 / 注册", 14.5f,
-                    0xFFFFFFFF, true);
-            login.setGravity(Gravity.CENTER);
-            login.setPadding(0, sdp(11), 0, sdp(11));
-            login.setBackground(skinAccentGrad(14));
-            login.setOnClickListener(
-                    v -> showSkinAccountDialog());
-            LinearLayout.LayoutParams loginLp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            loginLp.topMargin = sdp(12);
-            box.addView(login, loginLp);
-            return box;
-        }
-        LinearLayout head = skinRow();
-        Circle.AvatarView avatar = new Circle.AvatarView(
-                this, AccountSync.avatarIdx());
-        head.addView(avatar, new LinearLayout.LayoutParams(
-                sdp(34), sdp(34)));
-        LinearLayout who = skinColBox();
-        TextView name = skinText(AccountSync.displayName(),
-                14, 0xFFFFFFFF, true);
-        name.setSingleLine(true);
-        name.setEllipsize(
-                android.text.TextUtils.TruncateAt.END);
-        who.addView(name);
-        int ep = skinCircleEp();
-        String sub = skinCircleReplyTo != null
-                ? "回复 @" + skinCircleReplyTo.name
-                : ep > 0 ? "评论会标上第" + ep + "集"
-                : "和大家一起聊这部剧";
-        TextView subT = skinText(sub, 12, 0xFFA7A5B3, false);
-        LinearLayout.LayoutParams subLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        subLp.topMargin = sdp(2);
-        who.addView(subT, subLp);
-        LinearLayout.LayoutParams whoLp =
-                new LinearLayout.LayoutParams(0, -2, 1f);
-        whoLp.leftMargin = sdp(10);
-        head.addView(who, whoLp);
-        if (skinCircleReplyTo != null) {
-            TextView cancel = skinText("取消回复", 12.5f,
-                    0xFFA7A5B3, false);
-            cancel.setPadding(sdp(10), sdp(7),
-                    sdp(10), sdp(7));
-            cancel.setBackground(skinStroke(
-                    0x1AFFFFFF, 999, 0x33FFFFFF));
-            cancel.setOnClickListener(v -> {
-                skinCircleReplyTo = null;
-                renderSkinCircle();
-            });
-            head.addView(cancel,
-                    new LinearLayout.LayoutParams(-2, -2));
-        }
-        box.addView(head,
-                new LinearLayout.LayoutParams(-1, -2));
-
-        LinearLayout inputRow = skinRow();
-        android.widget.EditText input =
-                new android.widget.EditText(this);
-        input.setHint(skinCircleReplyTo != null
-                ? "回复 @" + skinCircleReplyTo.name + "…"
-                : "说说你的看法…");
-        input.setHintTextColor(0xFF8B8896);
-        input.setTextColor(0xFFFFFFFF);
-        input.setTextSize(
-                android.util.TypedValue.COMPLEX_UNIT_PX,
-                14.5f * skinU());
-        input.setMaxLines(4);
-        input.setPadding(sdp(14), sdp(11),
-                sdp(14), sdp(11));
-        input.setBackground(skinStroke(
-                0x14FFFFFF, 16, 0x33FFFFFF));
-        inputRow.addView(input,
-                new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView send = skinText("发送", 14.5f,
-                0xFFFFFFFF, true);
-        send.setGravity(Gravity.CENTER);
-        send.setPadding(sdp(18), sdp(12),
-                sdp(18), sdp(12));
-        send.setBackground(skinAccentGrad(16));
-        LinearLayout.LayoutParams sendLp =
-                new LinearLayout.LayoutParams(-2, -2);
-        sendLp.leftMargin = sdp(10);
-        inputRow.addView(send, sendLp);
-        final boolean[] sending = {false};
-        send.setOnClickListener(v -> {
-            if (sending[0]) return;
-            String text = input.getText().toString().trim();
-            if (text.isEmpty()) {
-                skinToast("先写点什么再发送");
-                return;
-            }
-            if (text.codePointCount(0, text.length())
-                    > 500) {
-                skinToast("评论最多 500 个字");
-                return;
-            }
-            // v3.41 boss: 评论违禁词过滤.
-            if (Circle.hasBannedWord(text)) {
-                skinToast(Circle.BANNED_MSG);
-                return;
-            }
-            sending[0] = true;
-            send.setText("发送中…");
-            String parent = skinCircleReplyTo == null
-                    ? "" : skinCircleReplyTo.id;
-            int postEp = skinCircleReplyTo != null
-                    ? skinCircleReplyTo.ep : skinCircleEp();
-            Circle.post(skinCircleTitle, skinCircleYear,
-                    text, postEp, parent,
-                    new Circle.OneCallback() {
-                @Override public void ok(
-                        Circle.Comment comment) {
-                    sending[0] = false;
-                    skinCircleComments.add(comment);
-                    skinCircleReplyTo = null;
-                    skinToast("评论成功");
-                    renderSkinCircle();
-                }
-                @Override public void fail(String message) {
-                    sending[0] = false;
-                    send.setText("发送");
-                    skinToast(message);
-                }
-            });
-        });
-        LinearLayout.LayoutParams inputLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        inputLp.topMargin = sdp(12);
-        box.addView(inputRow, inputLp);
-        return box;
-    }
-
-    private View buildSkinCircleRow(Circle.Comment c,
-                                    boolean isReply) {
-        LinearLayout rowBox = skinRow();
-        rowBox.setGravity(Gravity.TOP);
-        Circle.AvatarView avatar = new Circle.AvatarView(
-                this, c.avatar);
-        int av = isReply ? 30 : 38;
-        rowBox.addView(avatar, new LinearLayout.LayoutParams(
-                sdp(av), sdp(av)));
-        LinearLayout colBox = skinColBox();
-        LinearLayout nameRow = skinRow();
-        TextView name = skinText(c.name, 13.5f,
-                0xFFFFFFFF, true);
-        name.setSingleLine(true);
-        name.setEllipsize(
-                android.text.TextUtils.TruncateAt.END);
-        nameRow.addView(name,
-                new LinearLayout.LayoutParams(-2, -2));
-        if (c.ep > 0) {
-            TextView badge = skinText("第" + c.ep + "集",
-                    11, skinAccent(), true);
-            badge.setPadding(sdp(7), sdp(2),
-                    sdp(7), sdp(2));
-            badge.setBackground(skinStroke(
-                    0x1AFFFFFF, 999, 0x33FFFFFF));
-            LinearLayout.LayoutParams badgeLp =
-                    new LinearLayout.LayoutParams(-2, -2);
-            badgeLp.leftMargin = sdp(8);
-            nameRow.addView(badge, badgeLp);
-        }
-        TextView time = skinText(
-                skinCircleTime(c.createdAt),
-                11.5f, 0xFF8B8896, false);
-        LinearLayout.LayoutParams timeLp =
-                new LinearLayout.LayoutParams(-2, -2);
-        timeLp.leftMargin = sdp(8);
-        nameRow.addView(time, timeLp);
-        colBox.addView(nameRow,
-                new LinearLayout.LayoutParams(-1, -2));
-
-        TextView body = skinText(c.deleted
-                ? "该评论已删除" : c.text,
-                14.5f, c.deleted ? 0xFF8B8896 : 0xFFFFFFFF,
-                false);
-        body.setLineSpacing(sdp(4), 1f);
-        LinearLayout.LayoutParams bodyLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        bodyLp.topMargin = sdp(4);
-        colBox.addView(body, bodyLp);
-
-        if (!c.deleted) {
-            LinearLayout actions = skinRow();
-            TextView like = skinText(
-                    (c.likedByMe ? "♥ " : "♡ ")
-                            + (c.likes > 0 ? c.likes : "点赞"),
-                    12.5f, c.likedByMe ? 0xFFFF4D7A
-                            : 0xFFA7A5B3, c.likedByMe);
-            like.setPadding(0, sdp(6), sdp(14), sdp(6));
-            final boolean[] liking = {false};
-            like.setOnClickListener(v -> {
-                if (liking[0]) return;
-                if (!AccountSync.loggedIn()) {
-                    showSkinAccountDialog();
-                    return;
-                }
-                liking[0] = true;
-                Circle.like(skinCircleTitle, skinCircleYear,
-                        c.id, new Circle.SimpleCallback() {
-                    @Override public void ok(
-                            org.json.JSONObject json) {
-                        liking[0] = false;
-                        c.likes = json.optInt("likes",
-                                c.likes);
-                        c.likedByMe = json.optBoolean(
-                                "likedByMe", c.likedByMe);
-                        renderSkinCircle();
-                    }
-                    @Override public void fail(
-                            String message) {
-                        liking[0] = false;
-                        skinToast(message);
-                    }
-                });
-            });
-            actions.addView(like,
-                    new LinearLayout.LayoutParams(-2, -2));
-            if (!isReply) {
-                TextView reply = skinText("回复", 12.5f,
-                        0xFFA7A5B3, false);
-                reply.setPadding(0, sdp(6), sdp(14), sdp(6));
-                reply.setOnClickListener(v -> {
-                    if (!AccountSync.loggedIn()) {
-                        showSkinAccountDialog();
-                        return;
-                    }
-                    skinCircleReplyTo = c;
-                    renderSkinCircle();
-                    if (skinScroll != null)
-                        skinScroll.smoothScrollTo(0, 0);
-                });
-                actions.addView(reply,
-                        new LinearLayout.LayoutParams(-2, -2));
-            }
-            if (c.mine) {
-                TextView del = skinText("删除", 12.5f,
-                        0xFFA7A5B3, false);
-                del.setPadding(0, sdp(6), sdp(14), sdp(6));
-                del.setOnClickListener(v -> {
-                    Circle.delete(skinCircleTitle,
-                            skinCircleYear, c.id,
-                            new Circle.SimpleCallback() {
-                        @Override public void ok(
-                                org.json.JSONObject json) {
-                            c.deleted = true;
-                            c.text = "";
-                            skinToast("已删除");
-                            renderSkinCircle();
-                        }
-                        @Override public void fail(
-                                String message) {
-                            skinToast(message);
-                        }
-                    });
-                });
-                actions.addView(del,
-                        new LinearLayout.LayoutParams(-2, -2));
-            }
-            LinearLayout.LayoutParams actLp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            actLp.topMargin = sdp(2);
-            colBox.addView(actions, actLp);
-        }
-        LinearLayout.LayoutParams colLp =
-                new LinearLayout.LayoutParams(0, -2, 1f);
-        colLp.leftMargin = sdp(10);
-        rowBox.addView(colBox, colLp);
-        return rowBox;
-    }
-
-    /** Login/register from the playback circle (same
-     *  account as home; sync stays paused while playing
-     *  via AccountSync.playbackActive). */
-    private void showSkinAccountDialog() {
-        android.app.Dialog d = new android.app.Dialog(this);
-        d.requestWindowFeature(
-                android.view.Window.FEATURE_NO_TITLE);
-        LinearLayout box = skinColBox();
-        box.setBackground(skinGlass(26));
-        box.setPadding(sdp(22), sdp(22), sdp(22), sdp(20));
-        TextView title = skinText("登录 Zero 账号", 17,
-                0xFFFFFFFF, true);
-        box.addView(title);
-        TextView sub = skinText(
-                "登录后参与评论，收藏历史设置接口云同步",
-                12.5f, 0xFFA7A5B3, false);
-        LinearLayout.LayoutParams subLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        subLp.topMargin = sdp(8);
-        box.addView(sub, subLp);
-
-        android.widget.EditText userEt =
-                new android.widget.EditText(this);
-        userEt.setHint("用户名（3–24 位，可中文）");
-        android.widget.EditText passEt =
-                new android.widget.EditText(this);
-        passEt.setHint("密码（6–128 位）");
-        passEt.setInputType(android.text.InputType
-                .TYPE_CLASS_TEXT | android.text.InputType
-                .TYPE_TEXT_VARIATION_PASSWORD);
-        for (android.widget.EditText et :
-                new android.widget.EditText[]{userEt, passEt}) {
-            et.setHintTextColor(0xFF8B8896);
-            et.setTextColor(0xFFFFFFFF);
-            et.setSingleLine(true);
-            et.setTextSize(android.util.TypedValue
-                    .COMPLEX_UNIT_PX, 14.5f * skinU());
-            et.setPadding(sdp(14), sdp(12),
-                    sdp(14), sdp(12));
-            et.setBackground(skinStroke(
-                    0x14FFFFFF, 14, 0x33FFFFFF));
-            LinearLayout.LayoutParams etLp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            etLp.topMargin = sdp(14);
-            box.addView(et, etLp);
-        }
-        TextView err = skinText("", 13, 0xFFFF4D7A, false);
-        err.setVisibility(View.GONE);
-        LinearLayout.LayoutParams errLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        errLp.topMargin = sdp(12);
-        box.addView(err, errLp);
-
-        final boolean[] registerMode = {false};
-        final boolean[] busy = {false};
-        LinearLayout btns = skinRow();
-        TextView toggle = skinText("去注册", 14.5f,
-                0xFFA7A5B3, false);
-        toggle.setGravity(Gravity.CENTER);
-        toggle.setPadding(0, sdp(13), 0, sdp(13));
-        toggle.setBackground(skinStroke(
-                0x0DFFFFFF, 14, 0x33FFFFFF));
-        TextView go = skinText("登录", 14.5f,
-                0xFFFFFFFF, true);
-        go.setGravity(Gravity.CENTER);
-        go.setPadding(0, sdp(13), 0, sdp(13));
-        go.setBackground(skinAccentGrad(14));
-        toggle.setOnClickListener(v -> {
-            registerMode[0] = !registerMode[0];
-            title.setText(registerMode[0]
-                    ? "注册 Zero 账号" : "登录 Zero 账号");
-            sub.setText(registerMode[0]
-                    ? "忘记密码无法找回，请记好密码"
-                    : "登录后参与评论，收藏历史设置接口云同步");
-            toggle.setText(registerMode[0]
-                    ? "去登录" : "去注册");
-            go.setText(registerMode[0] ? "注册" : "登录");
-            err.setVisibility(View.GONE);
-        });
-        go.setOnClickListener(v -> {
-            if (busy[0]) return;
-            String user = userEt.getText().toString().trim();
-            String pass = passEt.getText().toString();
-            String bad = AccountSync.validate(user, pass);
-            if (bad == null && registerMode[0]
-                    && Circle.hasBannedWord(user))
-                bad = Circle.BANNED_NAME_MSG;
-            if (bad != null) {
-                err.setText(bad);
-                err.setVisibility(View.VISIBLE);
-                return;
-            }
-            busy[0] = true;
-            err.setVisibility(View.GONE);
-            go.setText(registerMode[0]
-                    ? "注册中…" : "登录中…");
-            AccountSync.AuthCallback cb =
-                    new AccountSync.AuthCallback() {
-                @Override public void ok(String username) {
-                    busy[0] = false;
-                    d.dismiss();
-                    skinToast(registerMode[0]
-                            ? "注册成功" : "登录成功");
-                    // Reload so mine/likedByMe are right.
-                    skinCircleLoaded = false;
-                    if (skinCircleTab) loadSkinCircle();
-                }
-                @Override public void fail(String message) {
-                    busy[0] = false;
-                    go.setText(registerMode[0]
-                            ? "注册" : "登录");
-                    err.setText(message);
-                    err.setVisibility(View.VISIBLE);
-                }
-            };
-            if (registerMode[0])
-                AccountSync.register(user, pass, cb);
-            else AccountSync.login(user, pass, cb);
-        });
-        LinearLayout.LayoutParams togLp =
-                new LinearLayout.LayoutParams(0, -2, 1f);
-        togLp.rightMargin = sdp(10);
-        btns.addView(toggle, togLp);
-        btns.addView(go,
-                new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams btnsLp =
-                new LinearLayout.LayoutParams(-1, -2);
-        btnsLp.topMargin = sdp(18);
-        box.addView(btns, btnsLp);
-
-        d.setContentView(box);
-        android.view.Window w = d.getWindow();
-        if (w != null) {
-            w.setBackgroundDrawable(
-                    new android.graphics.drawable.ColorDrawable(
-                            android.graphics.Color.TRANSPARENT));
-            w.setLayout((int) (getResources()
-                    .getDisplayMetrics().widthPixels * 0.9f),
-                    -2);
-            w.setSoftInputMode(android.view.WindowManager
-                    .LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
-        d.show();
     }
 
     private void applyPhoneSkin() {
@@ -5068,51 +4384,10 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
             detail.setOrientation(LinearLayout.VERTICAL);
             detail.setPadding(sdp(18), sdp(40),
                     sdp(18), sdp(196)); // v2.77 +160 col extension, end reachable
-            // v3.41 boss: 剧评小圈同步播放详情 -- same
-            // top tabs as home detail sheet (详情 | 剧评
-            // 小圈). SYNC RULE: 首页详情加任何东西必须
-            // 同步这里, and vice versa.
-            LinearLayout skinTabs = skinRow();
-            skinTabs.setBackground(skinGlass(999));
-            skinTabs.setPadding(sdp(4), sdp(4),
-                    sdp(4), sdp(4));
-            skinTabDetail = skinText("详情", 14.5f,
-                    0xFFFFFFFF, true);
-            skinTabCircle = skinText("剧评小圈", 14.5f,
-                    0xFFA7A5B3, false);
-            for (TextView t : new TextView[]{skinTabDetail,
-                    skinTabCircle}) {
-                t.setGravity(Gravity.CENTER);
-                t.setPadding(0, sdp(9), 0, sdp(9));
-            }
-            skinTabDetail.setBackground(skinAccentGrad(999));
-            skinTabDetail.setOnClickListener(
-                    v -> showSkinTab(false));
-            skinTabCircle.setOnClickListener(
-                    v -> showSkinTab(true));
-            skinTabs.addView(skinTabDetail,
-                    new LinearLayout.LayoutParams(0, -2, 1f));
-            skinTabs.addView(skinTabCircle,
-                    new LinearLayout.LayoutParams(0, -2, 1f));
-            LinearLayout.LayoutParams skinTabsLp =
-                    new LinearLayout.LayoutParams(-1, -2);
-            skinTabsLp.bottomMargin = sdp(16);
-            detail.addView(skinTabs, skinTabsLp);
+            // v3.42 boss: 剧评小圈已删, 播放详情无顶部标签.
             skinDetailBox = skinColBox();
             detail.addView(skinDetailBox,
                     new LinearLayout.LayoutParams(-1, -2));
-            skinCircleBox = skinColBox();
-            skinCircleBox.setVisibility(View.GONE);
-            detail.addView(skinCircleBox,
-                    new LinearLayout.LayoutParams(-1, -2));
-            skinCircleTab = false;
-            skinCircleLoaded = false;
-            skinCircleLoading = false;
-            skinCircleReplyTo = null;
-            skinCircleOnlyEp = false;
-            skinCircleComments = new java.util.ArrayList<>();
-            skinCircleTitle = "";
-            skinCircleYear = "";
             // v2.56 boss: 小白条真拖动 (was inside the
             // ScrollView with no touch handler = fake).
             // Header lives outside scroll below; drag
@@ -5854,6 +5129,9 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
      *  Sync adapter + explicit full height every tick. */
     private void syncSkinEpisodes() {
         try {
+            // v3.42: keep real playing position fresh so
+            // highlight follows ep11, not stale ep1
+            refreshCurrentEpisodeFromBase();
             if (skinEpRv == null) return;
             View ep = byName("episode");
             if (ep instanceof androidx.recyclerview.widget
