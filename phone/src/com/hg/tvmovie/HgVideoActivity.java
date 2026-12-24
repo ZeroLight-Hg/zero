@@ -3434,8 +3434,10 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
                 count = ((androidx.recyclerview.widget.RecyclerView) ep)
                         .getAdapter().getItemCount();
             View flag = byName("flag");
-            boolean flagUp = flag != null
-                    && flag.getVisibility() == View.VISIBLE;
+            boolean flagUp = (flag != null
+                    && flag.getVisibility() == View.VISIBLE)
+                    || (skinFlagRow != null
+                        && skinFlagRow.getChildCount() > 0);
             if (count > 0 || flagUp) {
                 detailReady = true;
                 loadingView.setVisibility(View.GONE);
@@ -3499,6 +3501,10 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
                         } catch (Throwable ignored) {}
                     }
                 }
+                // v3.48: seed extras search cache so cast
+                // loading skips a duplicate search request.
+                TmdbArt.rememberMeta(name,
+                        year == null ? "" : year, meta);
                 final TmdbArt.Meta out = meta;
                 String doubanPoster = "", doubanSummary = "";
                 if (out == null || out.overview.isEmpty()
@@ -3902,6 +3908,18 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
     // changes; base chain identical to v2.19.
     private ViewGroup skinOverlay;
     private androidx.recyclerview.widget.RecyclerView skinEpRv;
+    // v3.48 boss: 线路滑动重影弹回 (video 2026-12-24).
+    // Base flag row is a leanback HorizontalGridView:
+    // TV focus alignment snaps scroll back to the
+    // selected chip and recycled chips overlap while
+    // dragging. Skin now shows our own plain
+    // HorizontalScrollView chips (same data, click =
+    // selectFlagNoPlay, video keeps playing); base
+    // flag view stays in hierarchy GONE so base
+    // findViewById/adapter chain is untouched.
+    private android.widget.HorizontalScrollView skinFlagScroll;
+    private LinearLayout skinFlagRow;
+    private String skinFlagSig = "";
     private RelativeLayout skinHolder;
     private ImageView skinBackdrop;
     private float videoAspect = 0f;
@@ -4734,8 +4752,24 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
             if (flag != null) {
                 flag.setPadding(0, 0, 0, 0);
                 skinMove(flag, skinDetailBox,
-                        new LinearLayout.LayoutParams(-1, sdp(42)));
+                        new LinearLayout.LayoutParams(-1, sdp(1)));
+                flag.setVisibility(View.GONE);
             }
+            skinFlagScroll =
+                    new android.widget.HorizontalScrollView(this);
+            skinFlagScroll.setHorizontalScrollBarEnabled(false);
+            skinFlagScroll.setOverScrollMode(
+                    View.OVER_SCROLL_NEVER);
+            skinFlagRow = new LinearLayout(this);
+            skinFlagRow.setOrientation(LinearLayout.HORIZONTAL);
+            skinFlagRow.setGravity(Gravity.CENTER_VERTICAL);
+            skinFlagRow.setPadding(sdp(4), 0, sdp(4), 0);
+            skinFlagScroll.addView(skinFlagRow,
+                    new LinearLayout.LayoutParams(-2, -1));
+            skinDetailBox.addView(skinFlagScroll,
+                    new LinearLayout.LayoutParams(-1, sdp(42)));
+            skinFlagSig = "";
+            syncSkinFlagRow();
             LinearLayout epHead = new LinearLayout(this);
             epHead.setOrientation(LinearLayout.HORIZONTAL);
             epHead.setGravity(Gravity.CENTER_VERTICAL);
@@ -5358,81 +5392,84 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
         } catch (Throwable ignored) {}
     }
 
-    private void styleSkinRows() {
+    /** v3.48: rebuild own line chips only when line
+     *  names/activated actually change (patrol calls
+     *  this every tick; sig check keeps it free and
+     *  never disturbs an in-progress swipe). Scroll
+     *  position is preserved across rebuilds. */
+    private void syncSkinFlagRow() {
         try {
             View flag = byName("flag");
-            if (flag instanceof ViewGroup) {
-                ViewGroup g = (ViewGroup) flag;
-                for (int i = 0; i < g.getChildCount(); i++) {
-                    View c = g.getChildAt(i);
-                    if (!(c instanceof TextView)) continue;
-                    TextView t = (TextView) c;
-                    // v2.73 boss: 点线路不切换视频, 点集数
-                    // 才切换. Base flag click ->
-                    // setFlagActivated -> seamless ->
-                    // setEpisodeActivated -> onRefresh plays
-                    // immediately. Replace chip click with
-                    // select-only (line + episode list swap,
-                    // no play); episode click keeps the
-                    // original base chain and plays then.
-                    // v2.74 boss: 线路点一下. Resolve the
-                    // position at click time, not style
-                    // time: a recycled/rebound chip kept
-                    // the captured pos, so one tap could
-                    // select the wrong line (or none).
-                    // One tap = select that line only,
-                    // episode list swaps, video keeps
-                    // playing (v2.73 rule unchanged).
-                    final int idx = i;
-                    // v2.75 boss: 线路还是点两次. Root in
-                    // base adapter_flag.xml:
-                    // focusableInTouchMode=true -- first
-                    // tap only takes TV focus, second tap
-                    // is the click. Touch UI: not
-                    // focusable, one tap = click.
-                    t.setFocusable(false);
-                    t.setFocusableInTouchMode(false);
-                    t.setClickable(true);
-                    t.setOnClickListener(v -> {
-                        int pos = idx;
-                        if (flag instanceof
-                                androidx.recyclerview.widget
-                                        .RecyclerView) {
-                            int p2 = ((androidx.recyclerview
-                                    .widget.RecyclerView) flag)
-                                    .getChildAdapterPosition(v);
-                            if (p2 >= 0) pos = p2;
-                        }
-                        selectFlagNoPlay(pos);
-                    });
-                    boolean sel = t.isActivated() || t.isSelected();
-                    // v2.73 boss: 线路回跳大小变. Tick
-                    // restyle re-set text size/padding every
-                    // 400ms and base rebind reset them, so
-                    // chips visibly changed size; fixed
-                    // height + single line + style only on
-                    // change (tag sig) keeps size stable.
-                    String sig = sel + "|" + t.getText();
-                    if (sig.equals(t.getTag())) continue;
-                    t.setTag(sig);
-                    t.setSingleLine(true);
-                    t.setIncludeFontPadding(false);
-                    t.setTextSize(android.util.TypedValue
-                            .COMPLEX_UNIT_PX, 13.5f * skinU());
-                    t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-                    t.setTextColor(sel ? 0xFFFFFFFF : 0xFFE8E4F2);
-                    t.setGravity(Gravity.CENTER);
-                    t.setPadding(sdp(16), 0, sdp(16), 0);
-                    ViewGroup.LayoutParams clp =
-                            t.getLayoutParams();
-                    if (clp != null && clp.height != sdp(34)) {
-                        clp.height = sdp(34);
-                        t.setLayoutParams(clp);
-                    }
-                    t.setBackground(sel ? skinAccentGrad(999)
-                            : skinGlass(999));
-                }
+            if (flag != null && skinOn
+                    && flag.getVisibility() != View.GONE)
+                flag.setVisibility(View.GONE);
+            if (skinFlagRow == null) return;
+            java.lang.reflect.Field ff = VideoActivity.class
+                    .getDeclaredField("mFlagAdapter");
+            ff.setAccessible(true);
+            Object adapter = ff.get(this);
+            if (adapter == null) return;
+            int size = (Integer) adapter.getClass()
+                    .getMethod("size").invoke(adapter);
+            StringBuilder sig = new StringBuilder();
+            java.util.List<String> names =
+                    new java.util.ArrayList<>();
+            java.util.List<Boolean> acts =
+                    new java.util.ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                Object f = adapter.getClass()
+                        .getMethod("get", int.class)
+                        .invoke(adapter, i);
+                String name = String.valueOf(f.getClass()
+                        .getMethod("getShow").invoke(f)).trim();
+                if (name.isEmpty()) name = "线路" + (i + 1);
+                boolean act = (Boolean) f.getClass()
+                        .getMethod("isActivated").invoke(f);
+                names.add(name);
+                acts.add(act);
+                sig.append(name).append(act ? "*" : "")
+                        .append('|');
             }
+            if (sig.toString().equals(skinFlagSig)) return;
+            skinFlagSig = sig.toString();
+            final int keepX = skinFlagScroll == null ? 0
+                    : skinFlagScroll.getScrollX();
+            skinFlagRow.removeAllViews();
+            for (int i = 0; i < size; i++) {
+                final int pos = i;
+                boolean sel = acts.get(i);
+                TextView t = new TextView(this);
+                t.setText(names.get(i));
+                t.setSingleLine(true);
+                t.setIncludeFontPadding(false);
+                t.setTextSize(android.util.TypedValue
+                        .COMPLEX_UNIT_PX, 13.5f * skinU());
+                t.setTypeface(
+                        android.graphics.Typeface.DEFAULT_BOLD);
+                t.setTextColor(sel ? 0xFFFFFFFF : 0xFFE8E4F2);
+                t.setGravity(Gravity.CENTER);
+                t.setPadding(sdp(16), 0, sdp(16), 0);
+                t.setBackground(sel ? skinAccentGrad(999)
+                        : skinGlass(999));
+                t.setFocusable(false);
+                t.setFocusableInTouchMode(false);
+                t.setClickable(true);
+                t.setOnClickListener(v -> selectFlagNoPlay(pos));
+                LinearLayout.LayoutParams clp =
+                        new LinearLayout.LayoutParams(-2, sdp(34));
+                if (i > 0) clp.leftMargin = sdp(8);
+                skinFlagRow.addView(t, clp);
+            }
+            if (skinFlagScroll != null && keepX > 0)
+                skinFlagScroll.post(() ->
+                        skinFlagScroll.scrollTo(keepX, 0));
+        } catch (Throwable ignored) {}
+    }
+
+    private void styleSkinRows() {
+        try {
+            // v3.48: own flag chips; base row stays GONE.
+            syncSkinFlagRow();
             View ep = skinEpRv != null ? skinEpRv
                     : byName("episode");
             if (ep instanceof ViewGroup) {

@@ -553,6 +553,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
     private LinearLayout sheetDescToggle;
     private TextView sheetDescToggleText;
     private LinearLayout sheetMeta, sheetEpBox, sheetCastBox;
+    private int sheetLineScrollX = 0; // v3.48 线路滑动位置
     // v3.42 boss: 剧评小圈已删 (不好管控); 账号头像/名称保留.
     private LinearLayout sheetDetailBox;
     // v2.81 detail extras shared with playback detail
@@ -18044,6 +18045,44 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         return out;
     }
 
+    /** v3.48 boss: 类型排行榜删掉「二小电影」这类.
+     *  Interface typeName/catName often carries channel
+     *  names (二小电影/国产剧/美剧...), not genres.
+     *  Ranking keeps real genre tokens only. */
+    private static boolean isGenreToken(String t) {
+        if (t == null) return false;
+        String x = t.trim();
+        if (x.isEmpty() || x.length() > 6) return false;
+        String[] genres = {"剧情", "喜剧", "动作", "爱情",
+                "科幻", "悬疑", "惊悚", "恐怖", "犯罪",
+                "战争", "历史", "武侠", "古装", "奇幻",
+                "冒险", "家庭", "儿童", "青春", "校园",
+                "都市", "农村", "军事", "谍战", "宫廷",
+                "传记", "运动", "音乐", "歌舞", "西部",
+                "灾难", "短片", "纪录片", "动画", "伦理",
+                "情感", "生活", "励志", "治愈", "美食",
+                "旅行", "真人秀", "脱口秀", "访谈", "体育",
+                "文化", "教育", "科技", "自然", "社会",
+                "法治", "财经", "新闻", "游戏", "玄幻",
+                "仙侠", "悬疑剧", "偶像", "言情", "商战",
+                "职场", "医疗", "律政", "警匪", "黑帮",
+                "间谍", "探险", "末日", "丧尸", "怪兽",
+                "超级英雄", "时空", "穿越", "重生", "复仇",
+                "成长", "友情", "亲情", "婚姻", "女性",
+                "男性", "LGBT", "同性", "黑色幽默", "荒诞",
+                "文艺", "独立", "实验", "舞台", "戏曲",
+                "相声", "小品", "魔术", "杂技", "美食秀",
+                "选秀", "竞技", "益智", "访谈秀", "纪实",
+                "人物", "历史剧", "年代", "民国", "抗战",
+                "革命", "红色", "主旋律", "农村剧",
+                "都市剧", "家庭剧", "青春剧", "偶像剧",
+                "古装剧", "武侠剧", "仙侠剧", "玄幻剧",
+                "科幻剧", "悬疑片", "动作片", "喜剧片",
+                "爱情片", "恐怖片", "战争片", "剧情片"};
+        for (String g : genres) if (g.equals(x)) return true;
+        return false;
+    }
+
     private Map<String, Integer> typeCounts(
             List<Cms.Vod> hist, List<Cms.Vod> keeps) {
         Map<String, Integer> types = new HashMap<>();
@@ -18052,8 +18091,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             if (tn.isEmpty()) continue;
             for (String tok : tn.split("[/、,，|]")) {
                 String t = tok.trim();
-                if (t.isEmpty() || t.equals("其它")
-                        || t.equals("其他")) continue;
+                if (!isGenreToken(t)) continue;
                 types.put(t, types.getOrDefault(t, 0) + 1);
             }
         }
@@ -18063,7 +18101,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                 if (tn.isEmpty()) continue;
                 for (String tok : tn.split("[/、,，|]")) {
                     String t = tok.trim();
-                    if (!t.isEmpty())
+                    if (isGenreToken(t))
                         types.put(t, types.getOrDefault(t, 0) + 1);
                 }
             }
@@ -18482,8 +18520,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             if (tn.isEmpty()) continue;
             for (String tok : tn.split("[/、,，|]")) {
                 String t = tok.trim();
-                if (t.isEmpty() || t.equals("其它")
-                        || t.equals("其他")) continue;
+                if (!isGenreToken(t)) continue;
                 typeDur.put(t, typeDur.getOrDefault(t, 0L)
                         + realTitleMs(v.name));
             }
@@ -23410,6 +23447,10 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         sheetEpBox.addView(lineHead);
         HorizontalScrollView hsv = new HorizontalScrollView(this);
         hsv.setHorizontalScrollBarEnabled(false);
+        // v3.48 boss: 线路滑动弹回 -- rebuild on line tap
+        // reset scroll to 0. Preserve + restore position.
+        hsv.setOnScrollChangeListener((v, x, y, ox, oy) ->
+                sheetLineScrollX = x);
         LinearLayout chips = row();
         chips.setPadding(0, dp(12), 0, dp(2));
         for (int i = 0; i < sheetSources.size(); i++) {
@@ -23426,6 +23467,10 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         }
         hsv.addView(chips);
         sheetEpBox.addView(hsv, lp(-1, -2));
+        if (sheetLineScrollX > 0) {
+            final int keepX = sheetLineScrollX;
+            hsv.post(() -> hsv.scrollTo(keepX, 0));
+        }
 
         LinearLayout head = row();
         head.addView(iconTitle(IconView.EPISODES, "选集", 16),

@@ -492,8 +492,37 @@ public final class TmdbArt {
     }
 
 
+    // v3.48 boss: 主演导演加载太慢. Home/poster/rating
+    // already searched this title; extras searched again
+    // serially before the credits request could even start.
+    // Remember search results in memory (bounded, id>0
+    // only) so fetchExtras goes straight to credits.
+    private static final java.util.Map<String, Meta> META_MEM =
+            java.util.Collections.synchronizedMap(
+                    new java.util.LinkedHashMap<String, Meta>(
+                            64, 0.75f, true) {
+                        @Override protected boolean
+                                removeEldestEntry(
+                                        java.util.Map.Entry<String,
+                                                Meta> e) {
+                            return size() > 128;
+                        }
+                    });
+
+    public static void rememberMeta(String title, String year,
+                                    Meta meta) {
+        if (meta == null || meta.id <= 0 || title == null)
+            return;
+        META_MEM.put(title.trim() + "|"
+                + (year == null ? "" : year.trim()), meta);
+    }
+
     /** Search with cleaned title; retry season-stripped if no match. */
     private static Meta searchMeta(String key, String title, String year) {
+        String memKey = (title == null ? "" : title.trim()) + "|"
+                + (year == null ? "" : year.trim());
+        Meta mem = META_MEM.get(memKey);
+        if (mem != null && mem.id > 0) return mem;
         String q = DoubanArt.cleanTitle(title);
         Fetcher.Result r = getWithFallback(searchUrl(key, q), key, false);
         Meta meta = (r != null && r.ok()) ? pickMeta(r.text, title, year)
@@ -509,6 +538,7 @@ public final class TmdbArt {
                 }
             }
         }
+        if (meta.id > 0) META_MEM.put(memKey, meta);
         return meta;
     }
 

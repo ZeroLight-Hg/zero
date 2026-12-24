@@ -17,7 +17,7 @@ out = "unsigned.apk"
 
 REPL = {
     "com.hg.tvmovie": "com.hg.tvmovie.phone",
-    "8.11": "3.47",
+    "8.11": "3.48",
     "com.hg.tvmovie.HgHomeActivity": "com.hg.tvmovie.VodActivity",
     "com.hg.tvmovie.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION":
         "com.hg.tvmovie.phone.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
@@ -145,7 +145,7 @@ def patch_manifest(data):
                 if aname == name_i and araw != 0xFFFFFFFF:
                     elem_name_val = araw
                 if aname == vc_i and adt == 0x10 and aval == 67:
-                    struct.pack_into("<I", out_data, ap + 16, 166)
+                    struct.pack_into("<I", out_data, ap + 16, 167)
                     vc_done += 1
             if elem_name_val in (phone_i, video_i):
                 for ap, aname, araw, adt, aval in attrs:

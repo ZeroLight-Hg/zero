@@ -680,6 +680,25 @@ public final class DetailExtras {
                     ex = TmdbArt.fetchExtras(
                             TmdbArt.effectiveKey(""), loadTitle,
                             loadYear);
+                    // v3.48 boss: 主演导演加载太慢. Cast was
+                    // held hostage by the similar/series
+                    // retry loop: when similar came back
+                    // empty, render waited for 3 full
+                    // fetches + sleeps even though credits
+                    // arrived in attempt 1. Show what we
+                    // have at once; retries only top up
+                    // similar/series in the background.
+                    if (ex != null && ex.meta.id > 0
+                            && (!ex.cast.isEmpty()
+                                || !ex.directors.isEmpty()
+                                || !ex.similar.isEmpty()
+                                || !ex.series.isEmpty())) {
+                        final TmdbArt.Extras early = ex;
+                        main.post(() -> {
+                            if (myGen == gen)
+                                renderExtras(early, myGen);
+                        });
+                    }
                     if (ex != null && ex.meta.id > 0
                             && (!ex.similar.isEmpty()
                                 || !ex.series.isEmpty()))
