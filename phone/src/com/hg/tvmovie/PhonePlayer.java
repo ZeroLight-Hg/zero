@@ -867,6 +867,19 @@ public final class PhonePlayer extends FrameLayout {
                 fill.setColor(on ? Color.WHITE : 0xFF8E8AA3);
                 c.drawCircle(cx + r * 0.8f, cy - r * 0.8f,
                         r * 0.34f, fill);
+            } else if (kind == 28) {
+                // v3.46 ambient glow: centre dot + soft
+                // rings, grey when off
+                fill.setColor(on ? (bigFileMode
+                        ? Color.WHITE : 0xFFFFB02E)
+                        : 0xFF8E8AA3);
+                c.drawCircle(cx, cy, r * 0.34f, fill);
+                pt.setColor(on ? a2 : 0xFF8E8AA3);
+                c.drawCircle(cx, cy, r * 0.72f, pt);
+                pt.setColor(on ? (bigFileMode
+                        ? Color.WHITE : 0x66FFB02E)
+                        : 0x558E8AA3);
+                c.drawCircle(cx, cy, r * 1.08f, pt);
             } else {
                 // prev / next episode: bar + triangle
                 float d = kind == 11 ? 1f : -1f;
@@ -4671,6 +4684,40 @@ showHintLong(site.isEmpty()
                 new LinearLayout.LayoutParams(-1, -2);
         swLp.topMargin = dp(16);
         col.addView(sw, swLp);
+        // v3.46 boss: 弹幕氛围灯放到弹幕设置里, 设置里
+        // 删掉只留这里. Same pref danmu_ambient default
+        // on, takes effect at once (updateAmbient reads
+        // it every tick). 热词入口不动.
+        boolean[] ambOn = {act.getSharedPreferences(
+                "phone", Context.MODE_PRIVATE)
+                .getBoolean("danmu_ambient", true)};
+        LinearLayout ambRow = iconPill(28,
+                "弹幕氛围灯" + (ambOn[0]
+                        ? "（开，点按切换）"
+                        : "（关，点按切换）"), null);
+        ((IconView) ambRow.getChildAt(0)).on = ambOn[0];
+        ambRow.setOnClickListener(v -> {
+            ambOn[0] = !ambOn[0];
+            act.getSharedPreferences("phone",
+                    Context.MODE_PRIVATE).edit()
+                    .putBoolean("danmu_ambient", ambOn[0])
+                    .apply();
+            ((IconView) ambRow.getChildAt(0)).on = ambOn[0];
+            ambRow.getChildAt(0).invalidate();
+            ((TextView) ambRow.getChildAt(1)).setText(
+                    "弹幕氛围灯" + (ambOn[0]
+                            ? "（开，点按切换）"
+                            : "（关，点按切换）"));
+            if (!ambOn[0] && ambientView != null) {
+                ambientHeat = 0f;
+                ambientView.heat = 0f;
+                ambientView.invalidate();
+            }
+        });
+        LinearLayout.LayoutParams ambLp =
+                new LinearLayout.LayoutParams(-1, -2);
+        ambLp.topMargin = dp(12);
+        col.addView(ambRow, ambLp);
         // manual source
         LinearLayout srcLab = iconTitle(0,
                 "弹幕源（手动选择）", 14);
@@ -6502,6 +6549,37 @@ showHintLong(site.isEmpty()
             grid.addView(row);
         }
         drawerBox.addView(grid); // v2.31 boss: 倍速弹窗删弹幕
+        // v3.46 boss: 倍速记忆放到播放界面倍速里, 设置
+        // 里删掉. Same pref speed_memory default on;
+        // turning on remembers current speed right away.
+        boolean[] memOn = {act.getSharedPreferences(
+                "phone", Context.MODE_PRIVATE)
+                .getBoolean("speed_memory", true)};
+        LinearLayout memRow = iconPill(15,
+                "倍速记忆" + (memOn[0]
+                        ? "（开，点按切换）"
+                        : "（关，点按切换）"), null);
+        ((IconView) memRow.getChildAt(0)).on = memOn[0];
+        memRow.setOnClickListener(v -> {
+            memOn[0] = !memOn[0];
+            android.content.SharedPreferences.Editor ed =
+                    act.getSharedPreferences("phone",
+                            Context.MODE_PRIVATE).edit()
+                            .putBoolean("speed_memory",
+                                    memOn[0]);
+            if (memOn[0]) ed.putFloat("last_speed", speed);
+            ed.apply();
+            ((IconView) memRow.getChildAt(0)).on = memOn[0];
+            memRow.getChildAt(0).invalidate();
+            ((TextView) memRow.getChildAt(1)).setText(
+                    "倍速记忆" + (memOn[0]
+                            ? "（开，点按切换）"
+                            : "（关，点按切换）"));
+        });
+        LinearLayout.LayoutParams memLp =
+                new LinearLayout.LayoutParams(-1, -2);
+        memLp.topMargin = dp(16);
+        drawerBox.addView(memRow, memLp);
     }
 
     private void openEpisodeDrawer() {

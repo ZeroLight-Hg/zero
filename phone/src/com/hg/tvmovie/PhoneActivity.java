@@ -20521,26 +20521,12 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                     catch (Throwable ignored) {}
                 }));
         playMenu.addView(menuDivider());
-        playMenu.addView(menuRow(IconView.GAUGE, "默认倍速",
-                speedLabel(safeSpeed()), v -> showSpeedPicker()));
-        playMenu.addView(menuDivider());
-        // v2.60 boss: 倍速记忆放默认倍速下面.
-        playMenu.addView(toggleRow(IconView.CLOCK, "倍速记忆",
-                getSharedPreferences("phone", MODE_PRIVATE)
-                        .getBoolean("speed_memory", true),
-                on -> getSharedPreferences("phone", MODE_PRIVATE)
-                        .edit().putBoolean("speed_memory", on)
-                        .apply()));
-        playMenu.addView(menuDivider());
+        // v3.46 boss: 默认倍速删掉; 倍速记忆移入播放
+        // 界面倍速抽屉, 设置里不再放.
+        // v3.46 boss: 弹幕氛围灯移入播放页弹幕设置,
+        // 设置-播放不再重复放.
         // v2.85 boss: 自动换源续播可关. 卡住先测其他源,
         // 测好才切, 进度集数弹幕接着, 最多换两次.
-        playMenu.addView(toggleRow(IconView.GLOW, "弹幕氛围灯",
-                getSharedPreferences("phone", MODE_PRIVATE)
-                        .getBoolean("danmu_ambient", true),
-                on -> getSharedPreferences("phone", MODE_PRIVATE)
-                        .edit().putBoolean("danmu_ambient", on)
-                        .apply()));
-        playMenu.addView(menuDivider());
         playMenu.addView(toggleRow(IconView.SWAP, "自动换源",
                 getSharedPreferences("phone", MODE_PRIVATE)
                         .getBoolean("auto_source_switch", true),
