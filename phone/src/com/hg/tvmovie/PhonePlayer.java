@@ -6583,6 +6583,7 @@ showHintLong(site.isEmpty()
     }
 
     private void openEpisodeDrawer() {
+        syncEpTitle(); // v3.47 ensure 集名 fetch started
         openDrawer("选集");
         List<String> eps = null;
         int curPos = -1;
@@ -6613,7 +6614,41 @@ showHintLong(site.isEmpty()
                         episodeClick.accept(pos);
                         showHint("切换到 " + epName);
                     });
-                    chip.setSingleLine(true);
+                    // v3.47 集名同步: 选集抽屉也带真实
+                    // 集名第二行 (已加载的严格匹配结果,
+                    // 按真实集号取; 没加载到不显示不编).
+                    String real = "";
+                    try {
+                        if (epTitles != null) {
+                            int no = Integer.parseInt(
+                                HgVideoActivity.drawerEpNumber(
+                                        name, pos));
+                            String rt = epTitles.get(no);
+                            if (rt != null) real = rt;
+                        }
+                    } catch (Throwable ignored) {}
+                    if (!real.isEmpty()
+                            && !real.equals(name)) {
+                        String shown = name + "\n" + real;
+                        android.text.SpannableString sp =
+                            new android.text.SpannableString(
+                                    shown);
+                        int from = name.length() + 1;
+                        sp.setSpan(new android.text.style
+                            .RelativeSizeSpan(0.85f),
+                            from, shown.length(),
+                            android.text.Spanned
+                                .SPAN_EXCLUSIVE_EXCLUSIVE);
+                        sp.setSpan(new android.text.style
+                            .ForegroundColorSpan(0xE6FFFFFF),
+                            from, shown.length(),
+                            android.text.Spanned
+                                .SPAN_EXCLUSIVE_EXCLUSIVE);
+                        chip.setText(sp);
+                        chip.setMaxLines(2);
+                    } else {
+                        chip.setSingleLine(true);
+                    }
                     chip.setEllipsize(
                             android.text.TextUtils.TruncateAt.END);
                     if (pos == curPos)

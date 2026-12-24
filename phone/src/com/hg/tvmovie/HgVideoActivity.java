@@ -242,6 +242,13 @@ public class HgVideoActivity extends VideoActivity {
             epFx = new java.util.WeakHashMap<>();
     private final java.util.WeakHashMap<TextView, String>
             epSig = new java.util.WeakHashMap<>();
+    // v3.47 boss: 每集真实集名同步播放详情 (首页详情
+    // v3.38/v3.39 已有, 播放详情漏了). Same strict
+    // domestic-platform match (EpTitles), keyed by real
+    // episode number; missing -> nothing shown.
+    private java.util.Map<Integer, String> skinEpTitles =
+            new java.util.HashMap<>();
+    private String skinEpTitlesKey = "";
     private boolean epFxLoopOn = false;
 
     /** Equalizer bars + bottom progress over playing episode. */
@@ -1933,6 +1940,7 @@ com.fongmi.android.tv.utils.Notify.show("还没找到其他源，可稍后再按
     }
 
     private void styleAllRows() {
+        loadSkinEpTitles(); // v3.47 集名同步播放详情
         hidePartRow();
         syncSectionLabels();
         moveArrayPartAboveEpisode();
@@ -2203,6 +2211,105 @@ com.fongmi.android.tv.utils.Notify.show(originalMode ? "原始列表：剧名+�
         return raw == null ? "" : raw.trim();
     }
 
+    /** v3.47 boss: 真实集名同步播放详情, 与首页详情
+     *  epRealTitle 同一套规则: 接口名本身是真集名时
+     *  用接口名, 否则国内平台严格匹配结果按真实集号
+     *  (E11=11) 取, 对不上不显示, 不编. */
+    private String epRealTitleSkin(String raw, View item) {
+        String name = raw == null ? "" : raw.trim();
+        if (!name.isEmpty()
+                && !name.matches("第\\s*\\d+\\s*[集话期]?")
+                && !name.matches("(?i)e(?:p)?\\s*\\d+")
+                && !name.matches("\\d+")
+                && name.length() <= 30
+                && !name.matches("(?i).*(\\.mkv|\\.mp4|1080p|2160p|720p|WEB-DL|BluRay).*")
+                && !name.contains("[")
+                && !name.contains("GB")
+                && !name.contains("MB"))
+            return name;
+        try {
+            int no = Integer.parseInt(
+                    episodeDisplayNumber(raw, item));
+            String t = skinEpTitles.get(no);
+            return t == null ? "" : t;
+        } catch (Throwable t) { return ""; }
+    }
+
+    /** v3.47: fetch episode titles once per show (same
+     *  bases + strict EpTitles parse as home detail and
+     *  fullscreen), then restyle visible episode cells. */
+    private void loadSkinEpTitles() {
+        if (!skinOn || isFinishing()) return;
+        String title = "", year = "";
+        try {
+            title = getIntent() == null ? ""
+                    : getIntent().getStringExtra("name");
+            year = getIntent() == null ? ""
+                    : getIntent().getStringExtra("hgYear");
+        } catch (Throwable ignored) {}
+        title = title == null ? "" : title.trim();
+        year = year == null ? "" : year.trim();
+        if (title.isEmpty()) return;
+        final String key = title + "|" + year;
+        if (key.equals(skinEpTitlesKey)) return;
+        skinEpTitlesKey = key;
+        skinEpTitles = new java.util.HashMap<>();
+        final String want = title, wantYear = year;
+        new Thread(() -> {
+            java.util.Map<Integer, String> out =
+                    new java.util.HashMap<>();
+            for (String base : new String[]{
+                    "https://hg-danmu.pages.dev/87654321",
+                    "https://xingmu-danmu.h1353244167.workers.dev/87654321"}) {
+                try {
+                    String url = base
+                            + "/api/v2/search/episodes?anime="
+                            + java.net.URLEncoder.encode(
+                                    want, "UTF-8");
+                    Fetcher.Result r = Fetcher.getResult(url);
+                    if (r == null || !r.ok()) continue;
+                    out = EpTitles.parse(r.text, want,
+                            wantYear);
+                    if (!out.isEmpty()) break;
+                } catch (Throwable ignored) {}
+            }
+            if (out.isEmpty()) return;
+            final java.util.Map<Integer, String> done = out;
+            main.post(() -> {
+                if (isFinishing()
+                        || !key.equals(skinEpTitlesKey))
+                    return;
+                skinEpTitles = done;
+                epSig.clear(); // force restyle with titles
+                styleAllRows();
+            });
+        }).start();
+    }
+
+    /** v3.47: episode label + real title second line,
+     *  smaller and lighter, same as home detail cells
+     *  (12.5 bold over 11 light). */
+    private CharSequence epLabelWithTitle(String label,
+            String real) {
+        if (real == null || real.isEmpty()
+                || real.equals(label)) return label;
+        String shown = label + "\n" + real;
+        android.text.SpannableString sp =
+                new android.text.SpannableString(shown);
+        int from = label.length() + 1;
+        sp.setSpan(new android.text.style.RelativeSizeSpan(
+                11f / 12.5f), from, shown.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sp.setSpan(new android.text.style.ForegroundColorSpan(
+                0xE6FFFFFF), from, shown.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sp.setSpan(new android.text.style.StyleSpan(
+                android.graphics.Typeface.NORMAL),
+                from, shown.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sp;
+    }
+
     /** v2.30 boss: 文字集数 = 集数数字 + 大小. */
     private String episodeTextLabel(String raw, View item) {
         String num = episodeDisplayNumber(raw, item);
@@ -2294,9 +2401,16 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
                 String label = skinOn
                         ? episodeTextLabel(raw, c)
                         : originalLabel(raw, "");
-                String sigT = "text|" + selT + "|" + raw;
+                // v3.47 集名同步: second line like home
+                String realT = skinOn
+                        ? epRealTitleSkin(raw, c) : "";
+                String shownT = realT.isEmpty()
+                        || realT.equals(label)
+                        ? label : label + "\n" + realT;
+                String sigT = "text|" + selT + "|" + raw
+                        + "|" + realT;
                 if (skinOn && sigT.equals(epSig.get(t))
-                        && label.equals(String.valueOf(t.getText()))) {
+                        && shownT.equals(String.valueOf(t.getText()))) {
                     syncEpFx(t, selT);
                     return;
                 }
@@ -2304,7 +2418,10 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
                 if (lp != null) {
                     // v2.28 boss: 文字集数一排三集竖列, 缩小
                     lp.width = skinOn ? -1 : Glass.dp(this, 400);
-                    lp.height = skinOn ? sdp(46) : Glass.dp(this, 64);
+                    // v3.47: two lines need home's 58
+                    lp.height = skinOn
+                            ? sdp(realT.isEmpty() ? 46 : 58)
+                            : Glass.dp(this, 64);
                     if (lp instanceof ViewGroup.MarginLayoutParams)
                         ((ViewGroup.MarginLayoutParams) lp)
                                 .setMargins(sdp(4), sdp(4),
@@ -2346,9 +2463,11 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
                     t.setGravity(Gravity.CENTER);
                     t.setPadding(sdp(8), sdp(6), sdp(8), sdp(14));
                 } else t.setBackground(HgStyle.focusBg(this));
-                if (!label.equals(String.valueOf(t.getText())))
-                    t.setText(label);
-                episodeStyled(t, raw, label);
+                if (!shownT.equals(String.valueOf(t.getText())))
+                    t.setText(skinOn
+                            ? epLabelWithTitle(label, realT)
+                            : label);
+                episodeStyled(t, raw, shownT);
                 syncEpFx(t, selT);
                 return;
             }
@@ -2377,23 +2496,33 @@ com.fongmi.android.tv.utils.Notify.show(full.trim());
             // v2.31 boss: 两选集统一抽屉款 -- cover label
             // 第N集·大小 centered on bottom gradient
             String label = skinOn ? episodeTextLabel(raw, c) : num;
+            // v3.47 集名同步播放详情封面卡, 同首页抽屉
+            String real = skinOn
+                    ? epRealTitleSkin(raw, c) : "";
+            String shown = real.isEmpty()
+                    || real.equals(label)
+                    ? label : label + "\n" + real;
             String sig = "cover|" + sel + "|"
                     + (episodePoster != null
                             && !episodePoster.isRecycled())
-                    + "|" + raw;
-            if (cur.equals(label) && t.getBackground() != null
+                    + "|" + raw + "|" + real;
+            if (cur.equals(shown) && t.getBackground() != null
                     && sig.equals(epSig.get(t))) {
                 syncEpFx(t, sel);
                 return;
             }
             epSig.put(t, sig);
-            t.setText(label);
-            episodeStyled(t, raw, label);
+            t.setText(skinOn
+                    ? epLabelWithTitle(label, real) : label);
+            episodeStyled(t, raw, shown);
             t.setGravity(skinOn ? Gravity.CENTER | Gravity.BOTTOM
                     : Gravity.END | Gravity.BOTTOM);
-            t.setMaxLines(1);
-            t.setSingleLine(true);
-            t.setEllipsize(null);
+            // v3.47: 集号一行 + 集名一行, 长集名省略
+            t.setMaxLines(skinOn ? 2 : 1);
+            t.setSingleLine(!skinOn);
+            t.setEllipsize(skinOn
+                    ? android.text.TextUtils.TruncateAt.END
+                    : null);
             if (skinOn) t.setTextSize(android.util.TypedValue
                     .COMPLEX_UNIT_PX, 12.5f * skinU());
             else t.setTextSize(16);

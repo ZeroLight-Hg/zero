@@ -22079,7 +22079,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         bannerLp.bottomMargin = dp(12);
         body.addView(sheetDeadBanner, bannerLp);
         // v3.42 boss: 剧评小圈已删, 详情抽屉无顶部标签.
-        // SYNC RULE: 首页详情加任何东西必须同步播放详情.
+        // SYNC RULE: 首页详情加任何东西必须同步播放详情 (含每集集名 v3.47).
         sheetDetailBox = col();
         body.addView(sheetDetailBox, lp(-1, -2));
         sheetTitle = text("", 30, INK, true);
@@ -23159,7 +23159,14 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
                 && !name.contains("GB")
                 && !name.contains("MB"))
             return name;
-        String t = sheetEpTitles.get(index + 1);
+        // v3.47: 按真实集号取集名 (E11=11), 不按列表
+        // 位置; 与播放详情同一识别, 两处集名一致.
+        int no = index + 1;
+        try {
+            no = Integer.parseInt(
+                    HgVideoActivity.drawerEpNumber(name, index));
+        } catch (Throwable ignored) {}
+        String t = sheetEpTitles.get(no);
         return t == null ? "" : t;
     }
 
