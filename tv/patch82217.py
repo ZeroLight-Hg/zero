@@ -384,7 +384,7 @@ sub(U, """            File installedApk) throws IOException {
                     || !info.delta64Url.isEmpty()
                     || !info.deltaUrl.isEmpty())) {
             throw new IOException("当前安装包没有对应的增量包，"
-                    + "请到 zero-tv-aco.pages.dev 手动下载安装");
+                    + "请到 zero-2ot.pages.dev 手动下载安装");
         }
         if (canDelta(info, currentVc, installedApk)
                 && verifySha256(installedApk, info.deltaBaseSha256)) {""")

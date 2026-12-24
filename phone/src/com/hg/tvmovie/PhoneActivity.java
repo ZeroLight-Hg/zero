@@ -3033,7 +3033,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         homeNoticeFetchAt = now;
         new Thread(() -> {
             Fetcher.Result r = Fetcher.getResultFast(
-                    "https://zero-tv-aco.pages.dev/"
+                    "https://zero-2ot.pages.dev/"
                             + "update-phone.json");
             if (r == null || !r.ok()) return;
             try {
@@ -3275,7 +3275,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         festCfgFetchAt = now;
         new Thread(() -> {
             Fetcher.Result r = Fetcher.getResultFast(
-                    "https://zero-tv-aco.pages.dev/"
+                    "https://zero-2ot.pages.dev/"
                             + "update-phone.json?t=" + now);
             if (r == null || !r.ok()) return;
             try {
@@ -3625,7 +3625,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
         if (!score.isEmpty()) sb.append(" · 豆瓣 ").append(score);
         // v2.6 boss: share must carry the Zero download link
         sb.append("\n在 Zero 里看这部影片，下载 Zero：")
-                .append("https://zero-tv-aco.pages.dev/");
+                .append("https://zero-2ot.pages.dev/");
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, trim(cur.name));
@@ -21233,7 +21233,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             // behind the site worker; apkUrl in the manifest
             // stays the stable /dl/phone assembly).
             String[] urls = {
-                "https://zero-tv-aco.pages.dev/update-phone.json"};
+                "https://zero-2ot.pages.dev/update-phone.json"};
             for (String u : urls) {
                 Fetcher.Result r = Fetcher.getResultFast(u);
                 if (r == null || !r.ok()) continue;
@@ -21302,7 +21302,7 @@ public class PhoneActivity extends androidx.appcompat.app.AppCompatActivity {
             // behind the site worker; apkUrl in the manifest
             // stays the stable /dl/phone assembly).
             String[] urls = {
-                "https://zero-tv-aco.pages.dev/update-phone.json"};
+                "https://zero-2ot.pages.dev/update-phone.json"};
             Fetcher.Result r = null;
             for (String u : urls) {
                 r = Fetcher.getResultFast(u);

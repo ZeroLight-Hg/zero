@@ -6437,7 +6437,7 @@ t.start();
         // v8.21.13 boss: under the progress bar, point slow
         // downloads at phone QR push + the public web page
         TextView hint = tv("如果下载太慢，可以试试手机扫码推送哦～\n"
-                + "下载地址：https://zero-tv-aco.pages.dev/"
+                + "下载地址：https://zero-2ot.pages.dev/"
                 + "（拍照识别浏览器打开）",
                 14, Glass.themed(0xFF8FB8E8), false);
         hint.setLineSpacing(dp(4), 1f);

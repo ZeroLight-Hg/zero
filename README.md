@@ -5,7 +5,7 @@
 - `tv/`：Zero TV 电视版 v8.22.20 源码
 - `phone/`：Zero 手机版 v3.47 源码
 
-下载：https://zero-tv-aco.pages.dev/
+下载：https://zero-2ot.pages.dev/
 
 本仓库不含任何密钥、签名文件、APK 与构建产物；内置密钥已脱敏（REDACTED），自行构建请使用自己的签名与密钥。
 
