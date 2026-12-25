@@ -142,6 +142,15 @@ public final class PhonePlayer extends FrameLayout {
     // + 源列表里). Label/count of what is actually loaded.
     private String dmCurrentLabel = "";
     private int dmCurrentCount = 0;
+    // v3.49 boss: 电影弹幕前20多分钟后全无. Root: cloud
+    // relay subrequest cap truncated segment fetch at
+    // 24min (tencent) / 47min (youku/iqiyi). Phone now
+    // fills missing segments in background (see
+    // startDmSegmentFill). dmGen cancels stale fills on
+    // episode/source switch.
+    private String dmCurrentBase = "";
+    private volatile int dmGen = 0;
+    private volatile float dmCoverSec = 0f;
     private SliderView seek;
     private TextView hint;
     private IconView centerIcon; // v2.68 中间暂停图标统一
@@ -2577,6 +2586,10 @@ public final class PhonePlayer extends FrameLayout {
         // so recomputing here keeps stats in sync with
         // the source on screen; empty clears everything.
         computeDmStats(items, key);
+        final int gen = ++dmGen;
+        dmCoverSec = dmCoverage(items);
+        final String fillUrl = dmCurrentUrl;
+        final String fillBase = dmCurrentBase;
         main.post(() -> {
             applyDmStatsUi(key);
             if (danmuLayer != null) {
@@ -2615,6 +2628,9 @@ public final class PhonePlayer extends FrameLayout {
             if (danmuLayer != null)
                 danmuLayer.postInvalidateOnAnimation();
         });
+        // v3.49: coverage far below film length -> fill
+        // missing tail segments behind playback.
+        startDmSegmentFill(items, key, gen, fillBase, fillUrl);
     }
 
     /** v2.53: what danmaku is on screen right now. */
@@ -2631,6 +2647,328 @@ public final class PhonePlayer extends FrameLayout {
             return "当前弹幕：" + dmCurrentLabel + " · "
                     + dmCurrentCount + "条";
         return "当前弹幕：暂无";
+    }
+
+
+    // ---- v3.49 segment fill (24/47min truncation fix) ----
+    private static float dmCoverage(
+            java.util.List<DmItem> items) {
+        float m = 0f;
+        if (items != null)
+            for (DmItem it : items)
+                if (it.time > m) m = it.time;
+        return m;
+    }
+
+    private static boolean dmIsPreview(String anime,
+            String epTitle) {
+        String t = (anime == null ? "" : anime) + " "
+                + (epTitle == null ? "" : epTitle);
+        String[] kw = {"预告", "花絮", "片段", "彩蛋",
+                "幕后", "独家", "解说", "速看", "混剪"};
+        for (String k : kw) if (t.contains(k)) return true;
+        return false;
+    }
+
+    private String httpPostJson(String url, String body,
+            int timeoutSec) {
+        try {
+            java.net.HttpURLConnection c =
+                    (java.net.HttpURLConnection) new java.net.URL(url)
+                            .openConnection();
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(timeoutSec * 1000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setRequestProperty("User-Agent", "ZeroPhone/2.28");
+            c.setRequestProperty("Content-Type",
+                    "application/json");
+            byte[] b = body.getBytes("UTF-8");
+            c.setFixedLengthStreamingMode(b.length);
+            java.io.OutputStream os = c.getOutputStream();
+            os.write(b); os.close();
+            int code = c.getResponseCode();
+            java.io.InputStream in = code >= 400
+                    ? c.getErrorStream() : c.getInputStream();
+            if (in == null) return null;
+            java.io.ByteArrayOutputStream out =
+                    new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            in.close();
+            return code >= 400 ? null
+                    : new String(out.toByteArray(), "UTF-8");
+        } catch (Throwable e) { return null; }
+    }
+
+    private java.io.File dmFillCacheFile(String epUrl) {
+        try {
+            byte[] h = java.security.MessageDigest
+                    .getInstance("SHA-1")
+                    .digest(epUrl.getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder("dmseg_");
+            for (byte x : h) sb.append(String.format(
+                    "%02x", x & 0xff));
+            return new java.io.File(act.getCacheDir(),
+                    sb + ".xml");
+        } catch (Throwable e) { return null; }
+    }
+
+    private void dmFillCacheWrite(String epUrl,
+            java.util.List<DmItem> items) {
+        java.io.File f = dmFillCacheFile(epUrl);
+        if (f == null || items == null || items.isEmpty())
+            return;
+        try {
+            StringBuilder sb = new StringBuilder(
+                    items.size() * 48);
+            sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
+              .append("<i>");
+            for (DmItem it : items) {
+                sb.append("<d p=\"").append(it.time)
+                  .append(',').append(it.mode)
+                  .append(",25,")
+                  .append(it.color & 0xFFFFFF)
+                  .append("\">")
+                  .append(it.text.replace("&", "&amp;")
+                          .replace("<", "&lt;")
+                          .replace(">", "&gt;"))
+                  .append("</d>");
+            }
+            sb.append("</i>");
+            java.io.File tmp = new java.io.File(
+                    f.getParentFile(), f.getName() + ".tmp");
+            java.io.FileOutputStream os =
+                    new java.io.FileOutputStream(tmp);
+            os.write(sb.toString().getBytes("UTF-8"));
+            os.close();
+            if (!tmp.renameTo(f)) tmp.delete();
+        } catch (Throwable ignored) {}
+    }
+
+    /** Merge filled items into the live layer without
+     *  resetting states of items already on screen. */
+    private java.util.List<DmItem> dmMergeFilled(
+            java.util.List<DmItem> base,
+            java.util.List<DmItem> extra, String key,
+            int gen) {
+        if (extra == null || extra.isEmpty()) return base;
+        float cover = dmCoverage(base);
+        java.util.Set<String> tail = new java.util.HashSet<>();
+        for (DmItem it : base)
+            if (it.time > cover - 120f)
+                tail.add(Math.round(it.time * 10) + "|"
+                        + it.text);
+        java.util.List<DmItem> add =
+                new java.util.ArrayList<>();
+        for (DmItem it : extra) {
+            if (it.time <= cover - 1f) continue;
+            if (!tail.add(Math.round(it.time * 10) + "|"
+                    + it.text)) continue;
+            add.add(it);
+        }
+        if (add.isEmpty()) return base;
+        java.util.List<DmItem> merged =
+                new java.util.ArrayList<>(base.size()
+                        + add.size());
+        merged.addAll(base);
+        merged.addAll(add);
+        merged.sort((a, b) -> Float.compare(a.time, b.time));
+        if (gen != dmGen) return base;
+        dmCoverSec = dmCoverage(merged);
+        // stats follow the filled data, not the 24min stub
+        computeDmStats(merged, key);
+        main.post(() -> {
+            if (gen != dmGen) return;
+            if (danmuLayer != null) {
+                danmuLayer.items = merged;
+                danmuLayer.invalidate();
+            }
+            dmCurrentCount = merged.size();
+            applyDmStatsUi(key);
+        });
+        return merged;
+    }
+
+    private void startDmSegmentFill(
+            final java.util.List<DmItem> initial,
+            final String key, final int gen,
+            final String base, final String epUrl) {
+        if (initial == null || initial.isEmpty()
+                || base == null || base.isEmpty()
+                || epUrl == null || epUrl.isEmpty()) return;
+        new Thread(() -> {
+            try {
+                java.util.List<DmItem> cur = initial;
+                // local filled cache first: a previous
+                // fill must not be re-fetched, and the
+                // relay's 24min stub never counts as full.
+                java.io.File cf = dmFillCacheFile(epUrl);
+                if (cf != null && cf.isFile()
+                        && cf.length() > 0) {
+                    try {
+                        byte[] data = new byte[
+                                (int) cf.length()];
+                        java.io.FileInputStream in =
+                                new java.io.FileInputStream(cf);
+                        int off = 0, n;
+                        while ((n = in.read(data, off,
+                                data.length - off)) > 0)
+                            off += n;
+                        in.close();
+                        java.util.List<DmItem> cached =
+                                parseDmXml(new String(data,
+                                        0, off, "UTF-8"));
+                        if (dmCoverage(cached)
+                                > dmCoverage(cur) + 60f)
+                            cur = dmMergeFilled(cur, cached,
+                                    key, gen);
+                    } catch (Throwable ignored) {}
+                }
+                if (gen != dmGen) return;
+                String segUrl = base
+                        + "/api/v2/comment?url="
+                        + java.net.URLEncoder.encode(
+                                epUrl, "UTF-8")
+                        + "&segmentflag=true&duration=true";
+                String body = httpGet(segUrl, 30);
+                if (body == null) return;
+                java.util.Map<String, Object> root =
+                        Json.asMap(Json.parse(body));
+                if (root == null) return;
+                long videoDur = Json.num(root,
+                        "videoDuration");
+                java.util.Map<String, Object> comments =
+                        Json.asMap(root.get("comments"));
+                java.util.List<Object> segList = comments
+                        == null ? null : Json.asList(
+                                comments.get("segmentList"));
+                if (segList == null || segList.isEmpty())
+                    return;
+                float cover = dmCoverage(cur);
+                // already covers the film (or a short ep
+                // whose danmaku simply ends early): only
+                // fill a clear truncation cliff.
+                if (videoDur > 0
+                        && cover >= videoDur * 0.82f) {
+                    dmFillCacheWrite(epUrl, cur);
+                    return;
+                }
+                if (videoDur <= 0) {
+                    long lastEnd = 0;
+                    for (Object o : segList) {
+                        java.util.Map<String, Object> m =
+                                Json.asMap(o);
+                        if (m != null) lastEnd = Math.max(
+                                lastEnd, Json.num(m,
+                                        "segment_end"));
+                    }
+                    videoDur = lastEnd;
+                    if (videoDur <= 0
+                            || cover >= videoDur * 0.82f)
+                        return;
+                }
+                // missing segments past current coverage
+                final java.util.List<java.util.Map<String,
+                        Object>> missing =
+                        new java.util.ArrayList<>();
+                for (Object o : segList) {
+                    java.util.Map<String, Object> m =
+                            Json.asMap(o);
+                    if (m == null) continue;
+                    long st = Json.num(m, "segment_start");
+                    if (st >= cover - 15f) missing.add(m);
+                }
+                if (missing.isEmpty()) return;
+                // low concurrency, paced: fill behind
+                // playback, never burst 100+ requests.
+                final Object lock = new Object();
+                final java.util.List<DmItem> pending =
+                        new java.util.ArrayList<>();
+                final int[] doneSeg = {0};
+                final java.util.List<DmItem>[] curBox =
+                        new java.util.List[]{cur};
+                int workers = 3;
+                Thread[] ts = new Thread[workers];
+                for (int w = 0; w < workers; w++) {
+                    ts[w] = new Thread(() -> {
+                        while (gen == dmGen) {
+                            java.util.Map<String, Object> seg;
+                            synchronized (lock) {
+                                if (missing.isEmpty()) return;
+                                // nearest to playhead first,
+                                // so a seek to 80% fills
+                                // there before the middle.
+                                float pos = position() / 1000f;
+                                float anchor = Math.max(pos,
+                                        dmCoverSec);
+                                int best = 0;
+                                float bd = Float.MAX_VALUE;
+                                for (int i = 0;
+                                        i < missing.size();
+                                        i++) {
+                                    float st = Json.num(
+                                            missing.get(i),
+                                            "segment_start");
+                                    float d = Math.abs(
+                                            st - anchor);
+                                    if (d < bd) {
+                                        bd = d; best = i;
+                                    }
+                                }
+                                seg = missing.remove(best);
+                            }
+                            java.util.List<DmItem> got =
+                                    java.util.Collections
+                                            .emptyList();
+                            for (int attempt = 0;
+                                    attempt < 2
+                                    && got.isEmpty()
+                                    && gen == dmGen;
+                                    attempt++) {
+                                String xml = httpPostJson(base
+                                        + "/api/v2/segmentcomment"
+                                        + "?format=xml",
+                                        Json.stringify(seg),
+                                        30);
+                                got = parseDmXml(xml);
+                                if (got.isEmpty()) {
+                                    try { Thread.sleep(800); }
+                                    catch (Throwable ignored) {}
+                                }
+                            }
+                            synchronized (lock) {
+                                pending.addAll(got);
+                                doneSeg[0]++;
+                                if (pending.size() >= 1500
+                                        || missing.isEmpty()) {
+                                    curBox[0] = dmMergeFilled(
+                                            curBox[0],
+                                            new java.util
+                                                .ArrayList<>(
+                                                    pending),
+                                            key, gen);
+                                    pending.clear();
+                                }
+                            }
+                            try { Thread.sleep(250); }
+                            catch (Throwable ignored) {}
+                        }
+                    }, "hg-dm-fill");
+                    ts[w].start();
+                }
+                for (Thread t : ts) t.join();
+                if (gen != dmGen) return;
+                synchronized (lock) {
+                    if (!pending.isEmpty())
+                        curBox[0] = dmMergeFilled(curBox[0],
+                                pending, key, gen);
+                }
+                if (dmCoverage(curBox[0]) > cover + 60f)
+                    dmFillCacheWrite(epUrl, curBox[0]);
+            } catch (Throwable ignored) {}
+        }, "hg-dm-fill-main").start();
     }
 
     /** Auto-load cloud danmaku for current title+episode
@@ -2659,6 +2997,17 @@ public final class PhonePlayer extends FrameLayout {
                                 Context.MODE_PRIVATE)
                                 .getString("manual_label|"
                                         + key, "");
+                        dmCurrentUrl = act
+                                .getSharedPreferences(
+                                        "hg_danmaku",
+                                        Context.MODE_PRIVATE)
+                                .getString("manual|" + key,
+                                        "");
+                        int mi = manual.indexOf(
+                                "/api/v2/comment");
+                        dmCurrentBase = mi > 0
+                                ? manual.substring(0, mi)
+                                : DM_BASES[0];
                         setDmItems(items, key, lab);
                         return;
                     }
@@ -2680,10 +3029,19 @@ public final class PhonePlayer extends FrameLayout {
                             ? null : Json.asList(
                                     root.get("animes"));
                     if (animes == null) continue;
+                    // v3.49: skip 预告/片段 candidates
+                    // (重生 first hit was 重生2正片片段),
+                    // probe top 3 by coverage with an
+                    // order penalty so a same-name other
+                    // year cannot win on coverage alone.
+                    java.util.List<String[]> cand =
+                            new java.util.ArrayList<>();
                     for (Object ao : animes) {
                         java.util.Map<String, Object> a =
                                 Json.asMap(ao);
                         if (a == null) continue;
+                        String at = Json.str(a,
+                                "animeTitle");
                         java.util.List<Object> eps =
                                 Json.asList(a.get("episodes"));
                         if (eps == null) continue;
@@ -2701,23 +3059,84 @@ public final class PhonePlayer extends FrameLayout {
                                     || eu.contains(
                                             "__unresolved__")
                                     || (et != null && et.contains(
-                                            "待解析")))
+                                            "待解析"))
+                                    || dmIsPreview(at, et))
                                 continue;
-                            String xmlUrl = base
-                                    + "/api/v2/comment?url="
-                                    + java.net.URLEncoder.encode(
-                                            eu, "UTF-8")
-                                    + "&format=xml";
-                            java.util.List<DmItem> items =
-                                    parseDmXml(httpGet(
-                                            xmlUrl, 30));
-                            if (!items.isEmpty()) {
-                                dmCurrentUrl = eu;
-                                setDmItems(items, key,
-                                        dmPlatform(Json.str(
-                                                a, "animeTitle")));
-                                return;
-                            }
+                            boolean dup = false;
+                            for (String[] x : cand)
+                                if (x[0].equals(eu))
+                                    dup = true;
+                            if (!dup) cand.add(new String[]{
+                                    eu, at == null ? "" : at});
+                            if (cand.size() >= 6) break;
+                        }
+                        if (cand.size() >= 6) break;
+                    }
+                    if (cand.isEmpty()) continue;
+                    int probe = Math.min(3, cand.size());
+                    final java.util.List<DmItem>[] probed =
+                            new java.util.List[probe];
+                    Thread[] pts = new Thread[probe];
+                    for (int i = 0; i < probe; i++) {
+                        final int idx = i;
+                        pts[i] = new Thread(() -> {
+                            try {
+                                String xmlUrl = base
+                                        + "/api/v2/comment?url="
+                                        + java.net.URLEncoder
+                                                .encode(cand
+                                                        .get(idx)[0],
+                                                        "UTF-8")
+                                        + "&format=xml";
+                                probed[idx] = parseDmXml(
+                                        httpGet(xmlUrl, 30));
+                            } catch (Throwable ignored) {}
+                        }, "hg-dm-probe");
+                        pts[i].start();
+                    }
+                    for (Thread t : pts) t.join();
+                    int bestIdx = -1;
+                    float bestScore = -1f;
+                    for (int i = 0; i < probe; i++) {
+                        if (probed[i] == null
+                                || probed[i].isEmpty())
+                            continue;
+                        float score = dmCoverage(probed[i])
+                                - i * 600f
+                                + Math.min(probed[i].size(),
+                                        30000) / 300f;
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestIdx = i;
+                        }
+                    }
+                    if (bestIdx >= 0) {
+                        dmCurrentUrl = cand.get(bestIdx)[0];
+                        dmCurrentBase = base;
+                        setDmItems(probed[bestIdx], key,
+                                dmPlatform(cand
+                                        .get(bestIdx)[1]));
+                        return;
+                    }
+                    // probed empty: try the rest in order
+                    for (int i = probe; i < cand.size();
+                            i++) {
+                        String xmlUrl = base
+                                + "/api/v2/comment?url="
+                                + java.net.URLEncoder.encode(
+                                        cand.get(i)[0],
+                                        "UTF-8")
+                                + "&format=xml";
+                        java.util.List<DmItem> items =
+                                parseDmXml(httpGet(
+                                        xmlUrl, 30));
+                        if (!items.isEmpty()) {
+                            dmCurrentUrl = cand.get(i)[0];
+                            dmCurrentBase = base;
+                            setDmItems(items, key,
+                                    dmPlatform(cand
+                                            .get(i)[1]));
+                            return;
                         }
                     }
                 }
@@ -3098,6 +3517,7 @@ public final class PhonePlayer extends FrameLayout {
     private static class DmCand {
         String anime, epTitle, url, base;
         int count = -1;
+        float coverSec = 0f;
         boolean unresolved;
     }
 
@@ -3179,7 +3599,17 @@ public final class PhonePlayer extends FrameLayout {
         String xml = httpGet(dmCommentUrl(c), 30);
         if (xml == null) { c.count = -2; return -2; }
         int n = 0, i = 0;
-        while ((i = xml.indexOf("<d p=", i)) >= 0) { n++; i += 5; }
+        float cover = 0f;
+        java.util.regex.Matcher mm = java.util.regex.Pattern
+                .compile("<d p=\"([0-9.]+),").matcher(xml);
+        while (mm.find()) {
+            n++;
+            try {
+                float t = Float.parseFloat(mm.group(1));
+                if (t > cover) cover = t;
+            } catch (Throwable ignored) {}
+        }
+        c.coverSec = cover;
         c.count = n > 0 ? n : -2;
         return c.count;
     }
@@ -3317,6 +3747,13 @@ public final class PhonePlayer extends FrameLayout {
         boolean cur = c.url != null && c.url.equals(dmCurrentUrl);
         String cnt = c.unresolved ? "待解析·暂不可用"
                 : c.count > 0 ? c.count + "条弹幕"
+                        + (c.coverSec > 0
+                                ? " · 覆盖到"
+                                        + Math.round(
+                                                c.coverSec
+                                                        / 60f)
+                                        + "分钟"
+                                : "")
                 : c.count == -2 ? "暂无弹幕·点选重试" : "探测中…";
         return (cur ? "当前使用 · " : "")
                 + dmPlatform(c.anime) + " · " + c.anime
@@ -3354,6 +3791,7 @@ public final class PhonePlayer extends FrameLayout {
                     Setting.putDanmakuLoad(false); // v2.33 base off
                 } catch (Throwable ignored) {}
                 dmCurrentUrl = c.url;
+                dmCurrentBase = c.base;
                 act.getSharedPreferences("hg_danmaku",
                         Context.MODE_PRIVATE).edit()
                         .putString("manual_xml|" + key,
